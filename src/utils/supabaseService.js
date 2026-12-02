@@ -53,6 +53,38 @@ export function mapDbWallet(row) {
   };
 }
 
+export function mapDbGoal(row) {
+  return {
+    id: row.id,
+    householdId: row.household_id,
+    createdBy: row.created_by,
+    title: row.title,
+    targetAmount: Number(row.target_amount),
+    currentAmount: Number(row.current_amount || 0),
+    cadence: row.cadence || 'monthly',
+    suggestedContribution: Number(row.suggested_contribution || 0),
+    targetDate: row.target_date || '',
+    isShared: row.is_shared ?? true,
+    challengeType: row.challenge_type || null,
+    status: row.status || 'active',
+    createdAt: row.created_at,
+  };
+}
+
+export function mapDbGoalContribution(row) {
+  return {
+    id: row.id,
+    goalId: row.goal_id,
+    householdId: row.household_id,
+    memberId: row.member_id,
+    createdBy: row.created_by,
+    amount: Number(row.amount),
+    source: row.source || 'manual',
+    note: row.note || '',
+    contributedAt: row.contributed_at,
+  };
+}
+
 export async function fetchProfile(userId) {
   assertClient();
   const { data, error } = await supabase
@@ -149,7 +181,10 @@ export async function createHouseholdInvitation({
   role = 'member',
 }) {
   assertClient();
-  const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  const randomCode = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
   const inviteCode = `RR-${randomCode}`;
 
   const { data, error } = await supabase
@@ -440,17 +475,132 @@ export async function insertWalletRow({ householdId, userId, wallet }) {
 
 export async function updateWalletRow(id, updates) {
   assertClient();
+  const payload = {};
+  if (updates.name !== undefined) payload.name = updates.name;
+  if (updates.rawType !== undefined) payload.type = updates.rawType;
+  if (updates.institution !== undefined) payload.institution = updates.institution || null;
+  if (updates.balance !== undefined) payload.balance = Number(updates.balance || 0);
+
   const { data, error } = await supabase
     .from('wallets')
-    .update({
-      name: updates.name,
-      balance: Number(updates.balance || 0),
-    })
+    .update(payload)
     .eq('id', id)
     .select()
     .single();
   if (error) throw error;
   return mapDbWallet(data);
+}
+
+export async function deleteWalletRow(id) {
+  assertClient();
+  const { error } = await supabase.from('wallets').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function fetchGoalsBundle(householdId) {
+  assertClient();
+  const [goalsRes, contribRes] = await Promise.all([
+    supabase
+      .from('savings_goals')
+      .select('*')
+      .eq('household_id', householdId)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('goal_contributions')
+      .select('*')
+      .eq('household_id', householdId)
+      .order('contributed_at', { ascending: false }),
+  ]);
+
+  if (goalsRes.error || contribRes.error) {
+    // Gracefully return empty if migration 004 hasn't been executed yet
+    return { goals: [], contributions: [] };
+  }
+
+  return {
+    goals: (goalsRes.data || []).map(mapDbGoal),
+    contributions: (contribRes.data || []).map(mapDbGoalContribution),
+  };
+}
+
+export async function insertGoalRow({ householdId, userId, goal }) {
+  assertClient();
+  const { data, error } = await supabase
+    .from('savings_goals')
+    .insert({
+      household_id: householdId,
+      created_by: userId,
+      title: goal.title,
+      target_amount: Number(goal.targetAmount),
+      current_amount: Number(goal.currentAmount || 0),
+      cadence: goal.cadence || 'monthly',
+      suggested_contribution: Number(goal.suggestedContribution || 0),
+      target_date: goal.targetDate || null,
+      is_shared: goal.isShared ?? true,
+      challenge_type: goal.challengeType || null,
+      status: goal.status || 'active',
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return mapDbGoal(data);
+}
+
+export async function updateGoalRow(id, updates) {
+  assertClient();
+  const payload = {};
+  if (updates.title !== undefined) payload.title = updates.title;
+  if (updates.targetAmount !== undefined) payload.target_amount = Number(updates.targetAmount);
+  if (updates.currentAmount !== undefined) payload.current_amount = Number(updates.currentAmount);
+  if (updates.cadence !== undefined) payload.cadence = updates.cadence;
+  if (updates.suggestedContribution !== undefined) {
+    payload.suggested_contribution = Number(updates.suggestedContribution);
+  }
+  if (updates.targetDate !== undefined) payload.target_date = updates.targetDate || null;
+  if (updates.isShared !== undefined) payload.is_shared = updates.isShared;
+  if (updates.status !== undefined) payload.status = updates.status;
+
+  const { data, error } = await supabase
+    .from('savings_goals')
+    .update(payload)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
+  return mapDbGoal(data);
+}
+
+export async function deleteGoalRow(id) {
+  assertClient();
+  const { error } = await supabase.from('savings_goals').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function insertGoalContributionRow({
+  householdId,
+  userId,
+  goalId,
+  memberId,
+  amount,
+  source = 'manual',
+  note = '',
+}) {
+  assertClient();
+  const { data, error } = await supabase
+    .from('goal_contributions')
+    .insert({
+      goal_id: goalId,
+      household_id: householdId,
+      member_id: memberId || null,
+      created_by: userId,
+      amount: Number(amount),
+      source,
+      note,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return mapDbGoalContribution(data);
 }
 
 export function hasPendingLocalStorageData() {

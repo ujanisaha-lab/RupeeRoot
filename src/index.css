@@ -1,14 +1,99 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --rr-ivory: #FAF7F2;
+    --rr-linen: #F3EFE6;
+    --rr-surface: #FFFFFF;
+    --rr-emerald: #0F766E;
+    --rr-emerald-bright: #059669;
+    --rr-navy: #0F172A;
+    --rr-slate: #475569;
+    --rr-border: #E6E0D4;
+  }
+
   html,
   body {
     margin: 0;
     padding: 0;
-    background-color: #080808;
-    color: #F5F3EF;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: #FAF7F2;
+    color: #0F172A;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
+
+  html.dark,
+  html.dark body {
+    color-scheme: dark;
+    background-color: #0B0F0E;
+    color: #F5F3EF;
+  }
+}
+
+/* Dark mode overrides for Warm Ivory / Deep Navy / Emerald design tokens */
+html.dark .bg-\[\#FAF7F2\] {
+  background-color: #0B0F0E;
+}
+html.dark .bg-\[\#FAF7F2\]\/50 {
+  background-color: rgba(11, 15, 14, 0.65);
+}
+html.dark .bg-\[\#FFFFFF\] {
+  background-color: #131917;
+}
+html.dark .bg-\[\#F3EFE6\] {
+  background-color: #1A221F;
+}
+html.dark .hover\:bg-\[\#FAF7F2\]:hover {
+  background-color: #18201D;
+}
+html.dark .hover\:bg-\[\#F3EFE6\]:hover {
+  background-color: #1F2925;
+}
+html.dark .hover\:bg-\[\#FFFFFF\]:hover {
+  background-color: #1C2421;
+}
+html.dark .text-\[\#0F172A\] {
+  color: #F5F3EF;
+}
+html.dark .text-\[\#334155\] {
+  color: #CBD5E1;
+}
+html.dark .text-\[\#475569\] {
+  color: #A8B3B0;
+}
+html.dark .text-\[\#64748B\] {
+  color: #82908C;
+}
+html.dark .hover\:text-\[\#0F172A\]:hover {
+  color: #F5F3EF;
+}
+html.dark .border-\[\#E6E0D4\] {
+  border-color: #24302C;
+}
+html.dark .bg-\[\#ECFDF5\] {
+  background-color: #0E2923;
+}
+html.dark .text-\[\#0F766E\] {
+  color: #34D399;
+}
+html.dark .bg-\[\#FEF2F2\] {
+  background-color: #2A1616;
+}
+html.dark .border-\[\#FECACA\] {
+  border-color: #5C2828;
+}
+html.dark .text-\[\#B91C1C\],
+html.dark .text-\[\#DC2626\] {
+  color: #F87171;
+}
+html.dark .bg-\[\#FFFBEB\] {
+  background-color: #292112;
+}
+html.dark .border-\[\#FDE68A\] {
+  border-color: #57451D;
+}
+html.dark .text-\[\#92400E\] {
+  color: #FBBF24;
 }

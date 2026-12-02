@@ -20,6 +20,7 @@ export default function BudgetsPage() {
     expensesByCategory,
     allExpenseCategories,
     formatMoney,
+    t,
   } = useApp();
 
   const [editingTotal, setEditingTotal] = useState(false);
@@ -106,24 +107,24 @@ export default function BudgetsPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="bg-[#1a1a1a]/85 backdrop-blur-sm rounded-3xl border border-[#2c2c2c] shadow-2xl overflow-hidden">
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E6E0D4] shadow-sm overflow-hidden">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h1
-              className="text-xl md:text-2xl font-bold text-[#F5F3EF] tracking-wide"
-              style={{
-                fontFamily: "'Impact', 'Arial Black', sans-serif",
-                letterSpacing: '0.05em',
-              }}
-            >
-              BUDGET MANAGEMENT
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              {t('budgets.title')}
             </h1>
-            <p className="text-xs text-[#A5A5A5] mt-1">
-              Configure your monthly cap, custom categories, and category limits
+            <p className="text-xs text-[#475569] mt-1">
+              {t('budgets.subtitle')}
             </p>
           </div>
           {isOverallWarning && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#221c1c] border border-[#4a3535] text-xs text-[#E0B8B8]">
+            <div
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold ${
+                overallPct >= 100
+                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                  : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+              }`}
+            >
               <AlertTriangle size={14} />
               {overallPct >= 100
                 ? 'Monthly budget exceeded'
@@ -132,13 +133,12 @@ export default function BudgetsPage() {
           )}
         </div>
 
-        {/* Monthly Budget Overview */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a]">
-          <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-6">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4] bg-[#FAF7F2]/50">
+          <div className="bg-[#FFFFFF] rounded-2xl border border-[#E6E0D4] p-6">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
-                <PiggyBank size={20} className="text-[#999]" />
-                <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                <PiggyBank size={20} className="text-[#0F766E]" />
+                <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                   Monthly Budget ({budget.month || 'NOV'})
                 </h3>
               </div>
@@ -148,7 +148,7 @@ export default function BudgetsPage() {
                     setEditingTotal(true);
                     setNewTotal(budget.total);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-xs text-[#F5F3EF] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F3EFE6] border border-[#E6E0D4] text-xs font-semibold text-[#0F172A] transition-colors"
                 >
                   <Edit3 size={13} />
                   Edit Limit
@@ -157,17 +157,17 @@ export default function BudgetsPage() {
                 <div className="flex gap-1.5">
                   <button
                     onClick={handleSaveTotal}
-                    className="p-2 rounded-lg bg-[#2e2e2e] hover:bg-[#3a3a3a] border border-[#555] transition-colors"
+                    className="p-2 rounded-lg bg-[#0F766E] text-[#FAF7F2] transition-colors"
                     aria-label="Save budget"
                   >
-                    <Check size={15} className="text-[#F5F3EF]" />
+                    <Check size={15} />
                   </button>
                   <button
                     onClick={() => setEditingTotal(false)}
-                    className="p-2 rounded-lg bg-[#181818] hover:bg-[#262626] border border-[#333] transition-colors"
+                    className="p-2 rounded-lg bg-[#FAF7F2] border border-[#E6E0D4] transition-colors"
                     aria-label="Cancel editing"
                   >
-                    <X size={15} className="text-[#A5A5A5]" />
+                    <X size={15} className="text-[#475569]" />
                   </button>
                 </div>
               )}
@@ -175,7 +175,7 @@ export default function BudgetsPage() {
 
             {editingTotal && (
               <div className="mb-5">
-                <label className="block text-xs text-[#A5A5A5] mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-[#475569] mb-1.5 uppercase tracking-wider">
                   Monthly Budget Limit
                 </label>
                 <input
@@ -183,35 +183,35 @@ export default function BudgetsPage() {
                   min="1"
                   value={newTotal}
                   onChange={(e) => setNewTotal(e.target.value)}
-                  className="w-full max-w-xs px-4 py-2.5 bg-[#121212] border border-[#383838] rounded-xl text-[#F5F3EF] focus:outline-none focus:border-[#666] transition-colors"
+                  className="w-full max-w-xs px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-[#0F172A] font-semibold focus:outline-none focus:border-[#0F766E] transition-colors"
                 />
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-              <div className="bg-[#161616] rounded-xl p-4 border border-[#282828]">
-                <p className="text-[11px] text-[#777] uppercase tracking-wider mb-1">
+              <div className="bg-[#FAF7F2] rounded-xl p-4 border border-[#E6E0D4]">
+                <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider mb-1">
                   Total Budget
                 </p>
-                <p className="text-xl font-bold text-[#F5F3EF]">
+                <p className="text-xl font-extrabold text-[#0F172A]">
                   {formatMoney(budget.total)}
                 </p>
               </div>
-              <div className="bg-[#161616] rounded-xl p-4 border border-[#282828]">
-                <p className="text-[11px] text-[#777] uppercase tracking-wider mb-1">
+              <div className="bg-[#FAF7F2] rounded-xl p-4 border border-[#E6E0D4]">
+                <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider mb-1">
                   Spent
                 </p>
-                <p className="text-xl font-bold text-[#D8D6D2]">
+                <p className="text-xl font-extrabold text-[#0F172A]">
                   {formatMoney(totalExpenses)}
                 </p>
               </div>
-              <div className="bg-[#161616] rounded-xl p-4 border border-[#282828]">
-                <p className="text-[11px] text-[#777] uppercase tracking-wider mb-1">
+              <div className="bg-[#FAF7F2] rounded-xl p-4 border border-[#E6E0D4]">
+                <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider mb-1">
                   {remainingBudget >= 0 ? 'Remaining' : 'Overspent'}
                 </p>
                 <p
-                  className={`text-xl font-bold ${
-                    remainingBudget >= 0 ? 'text-[#F5F3EF]' : 'text-[#D4A5A5]'
+                  className={`text-xl font-extrabold ${
+                    remainingBudget >= 0 ? 'text-[#0F766E]' : 'text-[#DC2626]'
                   }`}
                 >
                   {formatMoney(Math.abs(remainingBudget))}
@@ -219,27 +219,26 @@ export default function BudgetsPage() {
               </div>
             </div>
 
-            <div className="w-full h-3 bg-[#111] rounded-full overflow-hidden border border-[#2a2a2a]">
+            <div className="w-full h-3 bg-[#E6E0D4] rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-700"
                 style={{
                   width: `${overallBarWidth}%`,
                   background:
                     overallPct >= 100
-                      ? 'linear-gradient(90deg, #888, #D4A5A5)'
-                      : 'linear-gradient(90deg, #4b4b4b, #A5A5A5)',
+                      ? '#DC2626'
+                      : 'linear-gradient(90deg, #0F766E, #059669)',
                 }}
               />
             </div>
-            <p className="text-xs text-[#777] mt-2">
+            <p className="text-xs font-medium text-[#64748B] mt-2">
               {overallPct}% of total monthly budget used
             </p>
           </div>
         </div>
 
-        {/* Add Custom Category */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a]">
-          <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider mb-3">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4]">
+          <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider mb-3">
             Add Custom Spending Category
           </h3>
           <form
@@ -254,7 +253,7 @@ export default function BudgetsPage() {
                 setCatError('');
               }}
               placeholder="Category name (e.g. Childcare, Pets)"
-              className="flex-1 px-4 py-2.5 bg-[#121212] border border-[#2e2e2e] rounded-xl text-sm text-[#F5F3EF] placeholder-[#555] focus:outline-none focus:border-[#555]"
+              className="flex-1 px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
             />
             <input
               type="number"
@@ -262,25 +261,24 @@ export default function BudgetsPage() {
               value={newCategoryLimit}
               onChange={(e) => setNewCategoryLimit(e.target.value)}
               placeholder="Monthly limit (optional)"
-              className="sm:w-52 px-4 py-2.5 bg-[#121212] border border-[#2e2e2e] rounded-xl text-sm text-[#F5F3EF] placeholder-[#555] focus:outline-none focus:border-[#555]"
+              className="sm:w-52 px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
             />
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-[#F5F3EF] text-sm font-medium rounded-xl transition-all"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-sm font-semibold rounded-xl transition-all"
             >
               <Plus size={16} />
               Add Category
             </button>
           </form>
           {catError && (
-            <p className="text-xs text-[#D4A5A5] mt-2">{catError}</p>
+            <p className="text-xs text-[#DC2626] mt-2">{catError}</p>
           )}
         </div>
 
-        {/* Category Limits & Usage */}
         <div className="p-5 md:p-7">
-          <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider mb-4">
-            Category Limits & Usage
+          <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider mb-4">
+            Category Limits &amp; Usage
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {allExpenseCategories.map((category, idx) => {
@@ -288,7 +286,10 @@ export default function BudgetsPage() {
               const limit = categoryLimits[category] || 0;
               const isCustom = !EXPENSE_CATEGORIES.includes(category);
               const pct = limit > 0 ? Math.round((spent / limit) * 100) : null;
-              const barPct = pct !== null ? Math.min(pct, 100) : Math.min(Math.round((spent / safeBudgetTotal) * 100), 100);
+              const barPct =
+                pct !== null
+                  ? Math.min(pct, 100)
+                  : Math.min(Math.round((spent / safeBudgetTotal) * 100), 100);
               const remaining = limit > 0 ? limit - spent : null;
               const isWarning = pct !== null && pct >= 80;
               const isExceeded = pct !== null && pct >= 100;
@@ -296,38 +297,49 @@ export default function BudgetsPage() {
               return (
                 <div
                   key={category}
-                  className={`bg-[#1e1e1e] rounded-2xl p-4 border transition-colors ${
+                  className={`bg-[#FAF7F2] rounded-2xl p-4 border transition-colors ${
                     isExceeded
-                      ? 'border-[#5a3b3b]'
+                      ? 'border-[#FECACA]'
                       : isWarning
-                      ? 'border-[#4a4435]'
-                      : 'border-[#2a2a2a]'
+                      ? 'border-[#FDE68A]'
+                      : 'border-[#E6E0D4]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-2.5">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-[#F5F3EF] truncate">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold text-[#0F172A] truncate">
                           {category}
                         </span>
                         {isCustom && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#2a2a2a] text-[#A5A5A5]">
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#0F766E]">
                             Custom
                           </span>
                         )}
                         {isWarning && (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#2a1f1f] text-[#E0B8B8]">
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded ${
+                              isExceeded
+                                ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                                : 'bg-[#FFFBEB] text-[#92400E]'
+                            }`}
+                          >
                             <AlertTriangle size={10} />
                             {isExceeded ? 'Over limit' : 'Near limit'}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#888] mt-0.5">
-                        Spent: <span className="text-[#F5F3EF]">{formatMoney(spent)}</span>
+                      <p className="text-xs text-[#64748B] mt-0.5">
+                        Spent:{' '}
+                        <span className="text-[#0F172A] font-semibold">
+                          {formatMoney(spent)}
+                        </span>
                         {limit > 0 ? (
                           <>
                             {' '}· Limit:{' '}
-                            <span className="text-[#D0CECA]">{formatMoney(limit)}</span>
+                            <span className="text-[#0F172A] font-semibold">
+                              {formatMoney(limit)}
+                            </span>
                           </>
                         ) : (
                           ' · No cap set'
@@ -344,28 +356,28 @@ export default function BudgetsPage() {
                             value={catLimitInput}
                             onChange={(e) => setCatLimitInput(e.target.value)}
                             placeholder="Limit"
-                            className="w-24 px-2 py-1 bg-[#111] border border-[#444] rounded-lg text-xs text-[#F5F3EF] focus:outline-none"
+                            className="w-24 px-2 py-1 bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg text-xs text-[#0F172A] focus:outline-none"
                           />
                           <button
                             onClick={() => saveCategoryLimit(category)}
-                            className="p-1.5 rounded-lg bg-[#2e2e2e] hover:bg-[#3a3a3a]"
+                            className="p-1.5 rounded-lg bg-[#0F766E] text-[#FAF7F2]"
                             aria-label="Save category limit"
                           >
-                            <Check size={13} className="text-[#F5F3EF]" />
+                            <Check size={13} />
                           </button>
                           <button
                             onClick={() => setEditingCat(null)}
-                            className="p-1.5 rounded-lg bg-[#161616] hover:bg-[#262626]"
+                            className="p-1.5 rounded-lg bg-[#FFFFFF] border border-[#E6E0D4]"
                             aria-label="Cancel"
                           >
-                            <X size={13} className="text-[#A5A5A5]" />
+                            <X size={13} className="text-[#475569]" />
                           </button>
                         </div>
                       ) : (
                         <>
                           <button
                             onClick={() => startEditCategoryLimit(category)}
-                            className="p-1.5 rounded-lg hover:bg-[#2a2a2a] text-[#888] hover:text-[#F5F3EF] transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-[#FFFFFF] text-[#475569] hover:text-[#0F766E] transition-colors"
                             title="Set category limit"
                           >
                             <Edit3 size={13} />
@@ -373,7 +385,7 @@ export default function BudgetsPage() {
                           {isCustom && (
                             <button
                               onClick={() => removeCustomCategory(category)}
-                              className="p-1.5 rounded-lg hover:bg-[#2a2a2a] text-[#777] hover:text-[#D4A5A5] transition-colors"
+                              className="p-1.5 rounded-lg hover:bg-[#FEF2F2] text-[#64748B] hover:text-[#DC2626] transition-colors"
                               title="Remove custom category"
                             >
                               <Trash2 size={13} />
@@ -384,26 +396,30 @@ export default function BudgetsPage() {
                     </div>
                   </div>
 
-                  <div className="w-full h-1.5 bg-[#121212] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#E6E0D4] rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${barPct}%`,
                         backgroundColor: isExceeded
-                          ? '#D4A5A5'
+                          ? '#DC2626'
                           : getCategoryColor(category, idx),
                       }}
                     />
                   </div>
 
-                  <div className="flex justify-between text-[11px] text-[#777] mt-2">
+                  <div className="flex justify-between text-[11px] text-[#64748B] mt-2">
                     <span>
                       {pct !== null
                         ? `${pct}% of category limit`
                         : `${Math.round((spent / safeBudgetTotal) * 100)}% of total budget`}
                     </span>
                     {remaining !== null && (
-                      <span className={remaining < 0 ? 'text-[#D4A5A5]' : 'text-[#A5A5A5]'}>
+                      <span
+                        className={`font-semibold ${
+                          remaining < 0 ? 'text-[#DC2626]' : 'text-[#0F766E]'
+                        }`}
+                      >
                         {remaining >= 0
                           ? `${formatMoney(remaining)} left`
                           : `${formatMoney(Math.abs(remaining))} over`}

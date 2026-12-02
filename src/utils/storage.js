@@ -8,6 +8,8 @@ const KEYS = {
   FAMILY: 'rupeeroot_family',
   WALLETS: 'rupeeroot_wallets',
   PREFERENCES: 'rupeeroot_preferences',
+  GOALS: 'rupeeroot_goals',
+  GOAL_CONTRIBUTIONS: 'rupeeroot_goal_contributions',
 };
 
 export function getItem(key) {
@@ -52,7 +54,13 @@ export function logout() {
 
 // Preferences helpers
 export function getPreferences() {
-  return getItem(KEYS.PREFERENCES) || { currency: 'INR' };
+  return (
+    getItem(KEYS.PREFERENCES) || {
+      currency: 'INR',
+      language: 'en',
+      theme: 'light',
+    }
+  );
 }
 
 export function setPreferences(prefs) {
@@ -150,6 +158,23 @@ export function getWallets() {
 
 export function setWallets(wallets) {
   setItem(KEYS.WALLETS, wallets);
+}
+
+// Savings Goals helpers
+export function getGoals() {
+  return getItem(KEYS.GOALS) || [];
+}
+
+export function setGoals(goals) {
+  setItem(KEYS.GOALS, goals);
+}
+
+export function getGoalContributions() {
+  return getItem(KEYS.GOAL_CONTRIBUTIONS) || [];
+}
+
+export function setGoalContributions(contributions) {
+  setItem(KEYS.GOAL_CONTRIBUTIONS, contributions);
 }
 
 // Seed demo data
@@ -263,7 +288,70 @@ export function seedDemoData(force = false) {
   }
 
   if (force || !getItem(KEYS.PREFERENCES)) {
-    setPreferences({ currency: 'INR' });
+    setPreferences({ currency: 'INR', language: 'en', theme: 'light' });
+  }
+
+  if (force || !getItem(KEYS.GOALS)) {
+    setGoals([
+      {
+        id: 'goal-1',
+        title: 'Emergency Household Reserve',
+        targetAmount: 50000,
+        currentAmount: 18500,
+        cadence: 'monthly',
+        suggestedContribution: 5000,
+        targetDate: '2027-05-31',
+        isShared: true,
+        challengeType: null,
+        status: 'active',
+        createdAt: '2026-11-01T09:00:00Z',
+      },
+      {
+        id: 'goal-2',
+        title: 'Daily ₹100 Chai & Spare Change',
+        targetAmount: 3000,
+        currentAmount: 1200,
+        cadence: 'daily',
+        suggestedContribution: 100,
+        targetDate: '2026-12-31',
+        isShared: false,
+        challengeType: '30-Day Micro-Save',
+        status: 'active',
+        createdAt: '2026-11-05T09:00:00Z',
+      },
+    ]);
+  }
+
+  if (force || !getItem(KEYS.GOAL_CONTRIBUTIONS)) {
+    setGoalContributions([
+      {
+        id: 'contrib-1',
+        goalId: 'goal-1',
+        memberId: '1',
+        amount: 10000,
+        source: 'manual',
+        note: 'November salary transfer',
+        contributedAt: '2026-11-02T10:00:00Z',
+      },
+      {
+        id: 'contrib-2',
+        goalId: 'goal-1',
+        memberId: '2',
+        amount: 8500,
+        source: 'manual',
+        note: 'Partner contribution',
+        contributedAt: '2026-11-05T11:30:00Z',
+      },
+      {
+        id: 'contrib-3',
+        goalId: 'goal-2',
+        memberId: '1',
+        amount: 1200,
+        source: 'challenge',
+        note: '12 days completed',
+        contributedAt: '2026-11-18T18:00:00Z',
+      },
+    ]);
   }
 }
 

@@ -26,6 +26,7 @@ export default function FamilyPage() {
     transactions,
     totalExpenses,
     formatMoney,
+    t,
   } = useApp();
 
   const [adding, setAdding] = useState(false);
@@ -187,66 +188,59 @@ export default function FamilyPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="bg-[#1a1a1a]/85 backdrop-blur-sm rounded-3xl border border-[#2c2c2c] shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 md:p-7 border-b border-[#2a2a2a] gap-3">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E6E0D4] shadow-sm overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 md:p-7 border-b border-[#E6E0D4] gap-3">
           <div>
-            <h1
-              className="text-xl md:text-2xl font-bold text-[#F5F3EF] tracking-wide"
-              style={{
-                fontFamily: "'Impact', 'Arial Black', sans-serif",
-                letterSpacing: '0.05em',
-              }}
-            >
-              FAMILY FINANCES{activeHousehold?.name ? ` · ${activeHousehold.name.toUpperCase()}` : ''}
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              {t('family.title')}
+              {activeHousehold?.name ? ` · ${activeHousehold.name.toUpperCase()}` : ''}
             </h1>
-            <p className="text-xs text-[#A5A5A5] mt-1">
-              Manage members, contributions, individual spending, and shared splits
+            <p className="text-xs text-[#475569] mt-1">
+              {t('family.subtitle')}
             </p>
           </div>
           <button
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-[#F5F3EF] text-sm font-medium rounded-xl transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-sm font-semibold rounded-xl transition-all shadow-sm"
           >
             <Plus size={16} />
-            Add Member
+            {t('family.addMember')}
           </button>
         </div>
 
-        {/* Household financial summary */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a]">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4] bg-[#FAF7F2]/50">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="bg-[#151515] rounded-2xl p-4 border border-[#282828]">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
+            <div className="bg-[#FFFFFF] rounded-2xl p-4 border border-[#E6E0D4]">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
                 Members
               </p>
-              <p className="text-2xl font-bold text-[#F5F3EF] mt-1">
+              <p className="text-2xl font-extrabold text-[#0F172A] mt-1">
                 {family.length}
               </p>
             </div>
-            <div className="bg-[#151515] rounded-2xl p-4 border border-[#282828]">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
+            <div className="bg-[#FFFFFF] rounded-2xl p-4 border border-[#E6E0D4]">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
                 Total Contributions
               </p>
-              <p className="text-2xl font-bold text-[#F5F3EF] mt-1">
+              <p className="text-2xl font-extrabold text-[#0F172A] mt-1">
                 {formatMoney(totalContributions)}
               </p>
             </div>
-            <div className="bg-[#151515] rounded-2xl p-4 border border-[#282828]">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
+            <div className="bg-[#FFFFFF] rounded-2xl p-4 border border-[#E6E0D4]">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
                 Actual Expenses
               </p>
-              <p className="text-2xl font-bold text-[#D8D6D2] mt-1">
+              <p className="text-2xl font-extrabold text-[#0F172A] mt-1">
                 {formatMoney(totalExpenses)}
               </p>
             </div>
-            <div className="bg-[#151515] rounded-2xl p-4 border border-[#282828]">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
+            <div className="bg-[#FFFFFF] rounded-2xl p-4 border border-[#E6E0D4]">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
                 Household Surplus
               </p>
               <p
-                className={`text-2xl font-bold mt-1 ${
-                  netHouseholdBalance >= 0 ? 'text-[#F5F3EF]' : 'text-[#D4A5A5]'
+                className={`text-2xl font-extrabold mt-1 ${
+                  netHouseholdBalance >= 0 ? 'text-[#0F766E]' : 'text-[#DC2626]'
                 }`}
               >
                 {formatMoney(netHouseholdBalance)}
@@ -255,20 +249,19 @@ export default function FamilyPage() {
           </div>
         </div>
 
-        {/* Cloud Household Invitations */}
         {isCloudMode && activeHousehold && (
-          <div className="p-5 md:p-7 border-b border-[#2a2a2a] bg-[#161616] space-y-4">
+          <div className="p-5 md:p-7 border-b border-[#E6E0D4] bg-[#FAF7F2] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <KeyRound size={16} className="text-[#999]" />
-                <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                <KeyRound size={16} className="text-[#0F766E]" />
+                <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                   Household Invitations
                 </h3>
               </div>
               {activeHousehold.myRole === 'admin' && (
                 <button
                   onClick={handleCreateInvite}
-                  className="px-4 py-2 bg-[#262626] hover:bg-[#333] border border-[#444] rounded-xl text-xs font-medium text-[#F5F3EF] transition-all"
+                  className="px-4 py-2 bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] rounded-xl text-xs font-semibold text-[#0F172A] transition-all"
                 >
                   Generate Invite Code
                 </button>
@@ -282,14 +275,14 @@ export default function FamilyPage() {
                     key={inv.id}
                     type="button"
                     onClick={() => copyCode(inv.invite_code)}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#111] border border-[#333] text-xs text-[#F5F3EF] hover:border-[#555]"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#E6E0D4] text-xs text-[#0F172A] hover:border-[#0F766E]"
                   >
-                    <span className="font-mono tracking-wider">
+                    <span className="font-mono font-semibold tracking-wider">
                       {inv.invite_code}
                     </span>
-                    <Copy size={12} className="text-[#888]" />
+                    <Copy size={12} className="text-[#0F766E]" />
                     {copiedCode === inv.invite_code && (
-                      <span className="text-[10px] text-[#A5A5A5]">Copied</span>
+                      <span className="text-[10px] font-semibold text-[#0F766E]">Copied</span>
                     )}
                   </button>
                 ))}
@@ -305,26 +298,25 @@ export default function FamilyPage() {
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 placeholder="Have an invite code? Enter RR-XXXXXX"
-                className="flex-1 px-3.5 py-2 bg-[#101010] border border-[#2c2c2c] rounded-xl text-xs text-[#F5F3EF] uppercase tracking-wider placeholder-[#555] focus:outline-none focus:border-[#555]"
+                className="flex-1 px-3.5 py-2 bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl text-xs text-[#0F172A] uppercase tracking-wider placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#242424] hover:bg-[#303030] border border-[#3a3a3a] rounded-xl text-xs text-[#F5F3EF] font-medium"
+                className="px-4 py-2 bg-[#0F766E] hover:bg-[#0D655E] rounded-xl text-xs text-[#FAF7F2] font-semibold"
               >
                 Join Household
               </button>
             </form>
 
             {inviteStatus && (
-              <p className="text-xs text-[#D0CECA]">{inviteStatus}</p>
+              <p className="text-xs font-medium text-[#0F766E]">{inviteStatus}</p>
             )}
           </div>
         )}
 
-        {/* Add member form */}
         {adding && (
-          <div className="p-5 md:p-7 border-b border-[#2a2a2a] bg-[#161616]">
-            <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider mb-3">
+          <div className="p-5 md:p-7 border-b border-[#E6E0D4] bg-[#FAF7F2]">
+            <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider mb-3">
               New Family Member
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -336,14 +328,14 @@ export default function FamilyPage() {
                   setFormError('');
                 }}
                 placeholder="Name"
-                className="px-4 py-2.5 bg-[#101010] border border-[#333] rounded-xl text-sm text-[#F5F3EF] placeholder-[#555] focus:outline-none focus:border-[#555]"
+                className="px-4 py-2.5 bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
               />
               <input
                 type="text"
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value)}
                 placeholder="Role (e.g. Spouse, Parent)"
-                className="px-4 py-2.5 bg-[#101010] border border-[#333] rounded-xl text-sm text-[#F5F3EF] placeholder-[#555] focus:outline-none focus:border-[#555]"
+                className="px-4 py-2.5 bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
               />
               <input
                 type="number"
@@ -354,17 +346,17 @@ export default function FamilyPage() {
                   setFormError('');
                 }}
                 placeholder="Monthly contribution"
-                className="px-4 py-2.5 bg-[#101010] border border-[#333] rounded-xl text-sm text-[#F5F3EF] placeholder-[#555] focus:outline-none focus:border-[#555]"
+                className="px-4 py-2.5 bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
               />
             </div>
             {formError && (
-              <p className="text-xs text-[#D4A5A5] mt-2">{formError}</p>
+              <p className="text-xs text-[#DC2626] mt-2">{formError}</p>
             )}
             <div className="flex gap-2 mt-3">
               <button
                 onClick={handleAddMember}
                 disabled={submitting}
-                className="px-5 py-2 bg-[#2e2e2e] hover:bg-[#3a3a3a] border border-[#555] text-[#F5F3EF] text-sm rounded-xl transition-all disabled:opacity-50"
+                className="px-5 py-2 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-sm font-semibold rounded-xl transition-all disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : 'Save Member'}
               </button>
@@ -373,7 +365,7 @@ export default function FamilyPage() {
                   setAdding(false);
                   setFormError('');
                 }}
-                className="px-5 py-2 bg-[#1a1a1a] hover:bg-[#242424] border border-[#333] text-[#A5A5A5] text-sm rounded-xl transition-all"
+                className="px-5 py-2 bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] text-[#475569] text-sm font-medium rounded-xl transition-all"
               >
                 Cancel
               </button>
@@ -381,12 +373,11 @@ export default function FamilyPage() {
           </div>
         )}
 
-        {/* Member Contributions vs Actual Expenses */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a]">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4]">
           <div className="flex items-center gap-2 mb-4">
-            <Users size={17} className="text-[#999]" />
-            <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
-              Member Contributions & Individual Spending
+            <Users size={17} className="text-[#0F766E]" />
+            <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+              Member Contributions &amp; Individual Spending
             </h3>
           </div>
 
@@ -394,7 +385,7 @@ export default function FamilyPage() {
             {memberStats.rows.map((member) => (
               <div
                 key={member.id}
-                className="p-4 bg-[#171717] rounded-2xl border border-[#282828] hover:border-[#383838] transition-colors group"
+                className="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] hover:border-[#0F766E]/35 transition-colors group"
               >
                 {editingId === member.id ? (
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
@@ -404,7 +395,7 @@ export default function FamilyPage() {
                       onChange={(e) =>
                         setEditValues({ ...editValues, name: e.target.value })
                       }
-                      className="px-3 py-2 bg-[#101010] border border-[#444] rounded-xl text-sm text-[#F5F3EF]"
+                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl text-sm text-[#0F172A]"
                     />
                     <input
                       type="text"
@@ -412,7 +403,7 @@ export default function FamilyPage() {
                       onChange={(e) =>
                         setEditValues({ ...editValues, role: e.target.value })
                       }
-                      className="px-3 py-2 bg-[#101010] border border-[#444] rounded-xl text-sm text-[#F5F3EF]"
+                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl text-sm text-[#0F172A]"
                     />
                     <input
                       type="number"
@@ -424,67 +415,67 @@ export default function FamilyPage() {
                           contribution: e.target.value,
                         })
                       }
-                      className="px-3 py-2 bg-[#101010] border border-[#444] rounded-xl text-sm text-[#F5F3EF]"
+                      className="px-3 py-2 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl text-sm text-[#0F172A]"
                     />
                     <div className="flex gap-2 justify-end">
                       <button
                         onClick={() => saveEdit(member.id)}
-                        className="p-2 rounded-lg bg-[#2e2e2e] hover:bg-[#3a3a3a] border border-[#555]"
+                        className="p-2 rounded-lg bg-[#0F766E] text-[#FAF7F2]"
                         aria-label="Save member"
                       >
-                        <Check size={15} className="text-[#F5F3EF]" />
+                        <Check size={15} />
                       </button>
                       <button
                         onClick={() => setEditingId(null)}
-                        className="p-2 rounded-lg bg-[#141414] border border-[#333]"
+                        className="p-2 rounded-lg bg-[#FFFFFF] border border-[#E6E0D4]"
                         aria-label="Cancel edit"
                       >
-                        <X size={15} className="text-[#A5A5A5]" />
+                        <X size={15} className="text-[#475569]" />
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
-                      <div className="w-10 h-10 rounded-full bg-[#262626] border border-[#383838] flex items-center justify-center shrink-0">
-                        <span className="text-sm text-[#D0CECA] font-semibold">
+                      <div className="w-10 h-10 rounded-full bg-[#ECFDF5] border border-[#0F766E]/20 flex items-center justify-center shrink-0">
+                        <span className="text-sm text-[#0F766E] font-bold">
                           {member.name.charAt(0).toUpperCase()}
                         </span>
                       </div>
                       <div>
-                        <p className="text-sm text-[#F5F3EF] font-medium">
+                        <p className="text-sm text-[#0F172A] font-semibold">
                           {member.name}
                         </p>
-                        <p className="text-xs text-[#777]">{member.role}</p>
+                        <p className="text-xs text-[#64748B]">{member.role}</p>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-3 gap-4 sm:gap-8 text-left md:text-right">
                       <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#666]">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
                           Contribution
                         </p>
-                        <p className="text-sm font-semibold text-[#F5F3EF]">
+                        <p className="text-sm font-bold text-[#0F172A]">
                           {formatMoney(member.contribution)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#666]">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
                           Actual Spent
                         </p>
-                        <p className="text-sm font-semibold text-[#A5A5A5]">
+                        <p className="text-sm font-semibold text-[#475569]">
                           {formatMoney(member.actualExpenses)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#666]">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
                           Net Balance
                         </p>
                         <p
-                          className={`text-sm font-semibold ${
+                          className={`text-sm font-bold ${
                             member.netBalance >= 0
-                              ? 'text-[#E5E3DF]'
-                              : 'text-[#D4A5A5]'
+                              ? 'text-[#0F766E]'
+                              : 'text-[#DC2626]'
                           }`}
                         >
                           {formatMoney(member.netBalance)}
@@ -495,7 +486,7 @@ export default function FamilyPage() {
                     <div className="flex items-center gap-1 self-end md:self-center">
                       <button
                         onClick={() => startEdit(member)}
-                        className="p-1.5 rounded-lg hover:bg-[#2a2a2a] text-[#888] hover:text-[#F5F3EF] transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-[#FFFFFF] text-[#475569] hover:text-[#0F766E] transition-colors"
                         title="Edit member"
                       >
                         <Edit3 size={14} />
@@ -503,7 +494,7 @@ export default function FamilyPage() {
                       {family.length > 1 && (
                         <button
                           onClick={() => handleRemoveMember(member.id)}
-                          className="p-1.5 rounded-lg hover:bg-[#2a2a2a] text-[#777] hover:text-[#D4A5A5] transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-[#FEF2F2] text-[#64748B] hover:text-[#DC2626] transition-colors"
                           title="Remove member"
                         >
                           <Trash2 size={14} />
@@ -517,22 +508,21 @@ export default function FamilyPage() {
           </div>
         </div>
 
-        {/* Shared Expense Splitting */}
         <div className="p-5 md:p-7">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <Split size={17} className="text-[#999]" />
-              <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+              <Split size={17} className="text-[#0F766E]" />
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                 Shared Expense Split
               </h3>
             </div>
-            <p className="text-xs text-[#A5A5A5]">
+            <p className="text-xs text-[#475569]">
               Shared pool:{' '}
-              <span className="text-[#F5F3EF] font-semibold">
+              <span className="text-[#0F172A] font-bold">
                 {formatMoney(memberStats.sharedTotal)}
               </span>{' '}
               · Equal share:{' '}
-              <span className="text-[#F5F3EF] font-semibold">
+              <span className="text-[#0F172A] font-bold">
                 {formatMoney(Math.round(memberStats.perMemberEqualShare))}
               </span>{' '}
               / person
@@ -545,13 +535,13 @@ export default function FamilyPage() {
               return (
                 <div
                   key={m.id}
-                  className="bg-[#161616] rounded-xl border border-[#282828] p-4 flex items-center justify-between"
+                  className="bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] p-4 flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-sm font-medium text-[#F5F3EF]">
+                    <p className="text-sm font-semibold text-[#0F172A]">
                       {m.name}
                     </p>
-                    <p className="text-xs text-[#777] mt-0.5">
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       Paid shared: {formatMoney(m.sharedPaid)}
                     </p>
                   </div>
@@ -559,10 +549,10 @@ export default function FamilyPage() {
                     <span
                       className={`text-xs font-semibold px-2.5 py-1 rounded-lg ${
                         delta > 0
-                          ? 'bg-[#262626] text-[#F5F3EF]'
+                          ? 'bg-[#ECFDF5] text-[#0F766E]'
                           : delta < 0
-                          ? 'bg-[#221c1c] text-[#D4A5A5]'
-                          : 'bg-[#1f1f1f] text-[#A5A5A5]'
+                          ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                          : 'bg-[#FFFFFF] border border-[#E6E0D4] text-[#475569]'
                       }`}
                     >
                       {delta > 0

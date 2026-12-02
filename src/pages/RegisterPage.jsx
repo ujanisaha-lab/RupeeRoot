@@ -59,66 +59,57 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080808] flex items-center justify-center p-4 relative">
-      <div
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
-      />
-
-      <div className="w-full max-w-md relative z-10">
+    <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-6">
         <button
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 text-[#A5A5A5] hover:text-[#F5F3EF] mb-8 transition-colors"
+          className="flex items-center gap-2 text-[#475569] hover:text-[#0F172A] transition-colors"
         >
           <ArrowLeft size={18} />
-          <span className="text-sm">Back</span>
+          <span className="text-sm font-medium">Back</span>
         </button>
 
-        <div className="mb-8">
-          <Logo size="lg" />
-        </div>
+        <Logo size="lg" />
 
-        <div className="bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 md:p-8 shadow-2xl">
+        <div className="bg-[#FFFFFF] border border-[#E6E0D4] rounded-2xl p-6 md:p-8 shadow-sm">
           {verificationSent ? (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#222] border border-[#383838] flex items-center justify-center mx-auto">
-                <MailCheck size={22} className="text-[#F5F3EF]" />
+              <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] border border-[#0F766E]/20 flex items-center justify-center mx-auto">
+                <MailCheck size={22} className="text-[#0F766E]" />
               </div>
-              <h2 className="text-xl font-bold text-[#F5F3EF]">
+              <h2 className="text-xl font-bold text-[#0F172A]">
                 Verify your email
               </h2>
-              <p className="text-sm text-[#A5A5A5] leading-relaxed">
+              <p className="text-sm text-[#475569] leading-relaxed">
                 We sent a verification link to{' '}
-                <span className="text-[#F5F3EF] font-medium">{email}</span>.
+                <span className="text-[#0F172A] font-semibold">{email}</span>.
                 Confirm your email address, then log in to access RupeeRoot.
               </p>
               <Link
                 to="/login"
-                className="inline-block w-full py-3 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-[#F5F3EF] rounded-xl font-medium text-sm transition-all"
+                className="inline-block w-full py-3 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] rounded-xl font-semibold text-sm transition-all"
               >
                 Go to Login
               </Link>
             </div>
           ) : (
             <>
-              <h2 className="text-2xl font-bold text-[#F5F3EF] mb-1">
+              <h2 className="text-2xl font-bold text-[#0F172A] mb-1">
                 Create Account
               </h2>
-              <p className="text-[#A5A5A5] text-sm mb-6">
+              <p className="text-[#475569] text-sm mb-6">
                 Start managing your household finances
               </p>
 
               {authError && (
-                <div className="mb-4 px-4 py-2.5 rounded-xl bg-[#241a1a] border border-[#4a3232] text-xs text-[#E0B8B8]">
+                <div className="mb-4 px-4 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C]">
                   {authError}
                 </div>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs text-[#A5A5A5] mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[#475569] mb-1.5 uppercase tracking-wider">
                     Full Name
                   </label>
                   <input
@@ -126,15 +117,15 @@ export default function RegisterPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full px-4 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl text-[#F5F3EF] placeholder-[#444] focus:outline-none focus:border-[#555] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E] transition-colors"
                   />
                   {errors.name && (
-                    <p className="text-[#D4A5A5] text-xs mt-1">{errors.name}</p>
+                    <p className="text-[#DC2626] text-xs mt-1">{errors.name}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[#A5A5A5] mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[#475569] mb-1.5 uppercase tracking-wider">
                     Email
                   </label>
                   <input
@@ -142,17 +133,17 @@ export default function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full px-4 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl text-[#F5F3EF] placeholder-[#444] focus:outline-none focus:border-[#555] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E] transition-colors"
                   />
                   {errors.email && (
-                    <p className="text-[#D4A5A5] text-xs mt-1">
+                    <p className="text-[#DC2626] text-xs mt-1">
                       {errors.email}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[#A5A5A5] mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[#475569] mb-1.5 uppercase tracking-wider">
                     Password
                   </label>
                   <div className="relative">
@@ -161,25 +152,25 @@ export default function RegisterPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Create password"
-                      className="w-full px-4 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl text-[#F5F3EF] placeholder-[#444] focus:outline-none focus:border-[#555] transition-colors pr-10"
+                      className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E] transition-colors pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#555] hover:text-[#999] transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] transition-colors"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-[#D4A5A5] text-xs mt-1">
+                    <p className="text-[#DC2626] text-xs mt-1">
                       {errors.password}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs text-[#A5A5A5] mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-[#475569] mb-1.5 uppercase tracking-wider">
                     Confirm Password
                   </label>
                   <input
@@ -187,10 +178,10 @@ export default function RegisterPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm password"
-                    className="w-full px-4 py-2.5 bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl text-[#F5F3EF] placeholder-[#444] focus:outline-none focus:border-[#555] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E] transition-colors"
                   />
                   {errors.confirmPassword && (
-                    <p className="text-[#D4A5A5] text-xs mt-1">
+                    <p className="text-[#DC2626] text-xs mt-1">
                       {errors.confirmPassword}
                     </p>
                   )}
@@ -199,15 +190,15 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-[#F5F3EF] rounded-xl font-medium tracking-wide transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] rounded-xl font-semibold text-sm tracking-wide transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
                 >
                   {loading ? 'Creating account...' : 'Create Account'}
                 </button>
               </form>
 
-              <p className="text-center text-sm text-[#A5A5A5] mt-6">
+              <p className="text-center text-sm text-[#475569] mt-6">
                 Already have an account?{' '}
-                <Link to="/login" className="text-[#F5F3EF] hover:underline">
+                <Link to="/login" className="text-[#0F766E] font-semibold hover:underline">
                   Log in
                 </Link>
               </p>

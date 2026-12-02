@@ -2,269 +2,246 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import {
-  Hexagon,
-  Calculator,
-  Search,
-  User,
-  PenTool,
   ArrowRight,
   ShieldCheck,
   PieChart,
   Users,
+  Sparkles,
+  Sun,
+  Moon,
+  Globe,
 } from 'lucide-react';
+import { LANGUAGES } from '../i18n/translations';
 import Logo from '../components/Logo';
 
 const FEATURE_HIGHLIGHTS = [
   {
     icon: Users,
-    title: 'Household Clarity',
-    description:
-      'Track shared expenses, individual contributions, and balances across every family member in one place.',
+    titleKey: 'landing.feature1Title',
+    descKey: 'landing.feature1Desc',
   },
   {
     icon: PieChart,
-    title: 'Category Guardrails',
-    description:
-      'Set monthly budgets and per-category caps with early warnings before overspending happens.',
+    titleKey: 'landing.feature2Title',
+    descKey: 'landing.feature2Desc',
   },
   {
     icon: ShieldCheck,
-    title: 'UPI & Cash Unified',
-    description:
-      'Log digital UPI transfers and everyday cash spends in seconds with instant budget recalculation.',
+    titleKey: 'landing.feature3Title',
+    descKey: 'landing.feature3Desc',
   },
 ];
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const { authenticated } = useApp();
+  const {
+    authenticated,
+    preferences,
+    toggleTheme,
+    language,
+    updatePreferences,
+    t,
+  } = useApp();
+  const isDark = preferences?.theme === 'dark';
 
   React.useEffect(() => {
     if (authenticated) navigate('/dashboard', { replace: true });
   }, [authenticated, navigate]);
 
   return (
-    <div className="min-h-screen bg-[#080808] relative overflow-hidden flex flex-col">
-      {/* Subtle desk texture overlay */}
+    <div className="min-h-screen bg-[#FAF7F2] text-[#0F172A] relative overflow-hidden flex flex-col">
+      {/* Subtle warm radial glow */}
       <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
+        className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full opacity-35 pointer-events-none blur-3xl"
+        style={{ background: 'radial-gradient(circle, #D1FAE5 0%, transparent 70%)' }}
       />
 
       {/* Top navigation */}
       <nav className="relative z-10 flex items-center justify-between px-6 md:px-12 py-5 max-w-7xl w-full mx-auto">
         <Logo size="md" />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E6E0D4]">
+            <Globe size={14} className="text-[#0F766E]" />
+            <select
+              value={language}
+              onChange={(e) => updatePreferences({ language: e.target.value })}
+              aria-label="Language"
+              className="bg-transparent text-xs font-semibold text-[#0F172A] focus:outline-none cursor-pointer"
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.nativeName}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
-            onClick={() => navigate('/register')}
-            className="px-4 sm:px-5 py-2 bg-[#2a2a2a] hover:bg-[#363636] text-[#F5F3EF] text-xs sm:text-sm font-medium rounded-full border border-[#444] shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.02]"
+            type="button"
+            onClick={toggleTheme}
+            className="p-2 rounded-full bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] text-[#0F172A] transition-all"
+            title={isDark ? 'Switch to Warm Ivory Light' : 'Switch to Obsidian Dark'}
+            aria-label="Toggle theme"
           >
-            CREATE ACCOUNT
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <button
             onClick={() => navigate('/login')}
-            className="px-4 sm:px-5 py-2 bg-[#141414] hover:bg-[#242424] text-[#A5A5A5] hover:text-[#F5F3EF] text-xs sm:text-sm font-medium rounded-full border border-[#333] transition-all duration-300 hover:border-[#555]"
+            className="px-4 sm:px-5 py-2 bg-[#FFFFFF] hover:bg-[#F3EFE6] text-[#0F172A] text-xs sm:text-sm font-semibold rounded-full border border-[#E6E0D4] transition-all"
           >
-            Log in
+            {t('landing.login')}
+          </button>
+          <button
+            onClick={() => navigate('/register')}
+            className="px-4 sm:px-5 py-2 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-all"
+          >
+            {t('landing.createAccount')}
           </button>
         </div>
       </nav>
 
-      {/* Hero workspace section */}
+      {/* Hero section */}
       <div className="relative z-10 flex-1 flex flex-col justify-between max-w-7xl w-full mx-auto px-6 md:px-12 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center py-6 lg:py-10">
-          {/* Left side - illustration, headline, description, CTA */}
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
-            {/* Concentric user illustration + decorative workspace icons */}
-            <div className="relative w-full max-w-sm mx-auto lg:mx-0 pt-4">
-              <div className="absolute -top-2 left-2">
-                <div className="w-12 h-12 bg-[#161616] border border-[#2f2f2f] rounded-2xl flex items-center justify-center shadow-xl rotate-[-6deg]">
-                  <Hexagon size={22} className="text-[#777]" />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-center py-4">
-                <div className="relative">
-                  <div className="w-44 h-44 md:w-52 md:h-52 rounded-full border border-[#1f1f1f] flex items-center justify-center">
-                    <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border border-[#2a2a2a] flex items-center justify-center">
-                      <div className="w-22 h-22 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-[#2a2a2a] to-[#141414] border border-[#383838] flex items-center justify-center shadow-2xl">
-                        <User size={40} className="text-[#777] md:w-12 md:h-12" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="absolute -top-2 -right-2 w-10 h-10 bg-[#161616] border border-[#2f2f2f] rounded-xl flex items-center justify-center shadow-lg rotate-[12deg]">
-                    <Calculator size={16} className="text-[#777]" />
-                  </div>
-                  <div className="absolute -bottom-1 -right-4 w-9 h-9 bg-[#161616] border border-[#2f2f2f] rounded-xl flex items-center justify-center shadow-lg rotate-[-8deg]">
-                    <Search size={14} className="text-[#777]" />
-                  </div>
-                  <div className="absolute top-1/2 -left-6 w-8 h-8 bg-[#161616] border border-[#2f2f2f] rounded-lg flex items-center justify-center shadow-lg rotate-[6deg]">
-                    <PenTool size={13} className="text-[#666]" />
-                  </div>
-                </div>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center py-8 lg:py-12">
+          {/* Left column */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ECFDF5] border border-[#0F766E]/20 text-xs font-semibold text-[#0F766E]">
+              <Sparkles size={13} />
+              {t('landing.badge')}
             </div>
 
-            {/* Headline, product description & Get Started CTA */}
-            <div className="space-y-5">
-              <h1
-                className="text-4xl sm:text-5xl md:text-6xl font-black text-[#F5F3EF] leading-[0.95] tracking-tight"
-                style={{
-                  fontFamily:
-                    "'Impact', 'Arial Black', 'Haettenschweiler', sans-serif",
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
-                  letterSpacing: '-0.02em',
-                }}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#0F172A] leading-[1.02] tracking-tight">
+              {t('landing.headlinePrefix')}{' '}
+              <span className="text-[#0F766E]">{t('landing.headlineAccent')}</span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#475569] max-w-lg leading-relaxed">
+              {t('landing.description')}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                onClick={() => navigate('/register')}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-sm font-semibold rounded-full shadow-md transition-all hover:scale-[1.01]"
               >
-                TAKE
-                <br />
-                CONTROL
-                <br />
-                OF YOUR
-                <br />
-                <span className="text-[#888]">MONEY</span>
-              </h1>
-
-              <p className="text-sm sm:text-base text-[#A5A5A5] max-w-lg leading-relaxed">
-                RupeeRoot brings individuals and families onto a single calm,
-                monochromatic workspace—track UPI and cash spends, enforce
-                category budgets, and split household finances without clutter.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  onClick={() => navigate('/register')}
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#F5F3EF] hover:bg-[#E0DDD7] text-[#080808] text-sm font-semibold rounded-full shadow-xl transition-all duration-300 hover:scale-[1.02]"
-                >
-                  Get Started
-                  <ArrowRight size={16} />
-                </button>
-                <button
-                  onClick={() => navigate('/login')}
-                  className="px-6 py-3.5 bg-[#161616] hover:bg-[#222] text-[#F5F3EF] text-sm font-medium rounded-full border border-[#333] transition-all duration-300"
-                >
-                  Open Demo Account
-                </button>
-              </div>
+                {t('landing.getStarted')}
+                <ArrowRight size={16} />
+              </button>
+              <button
+                onClick={() => navigate('/login')}
+                className="px-6 py-3.5 bg-[#FFFFFF] hover:bg-[#F3EFE6] text-[#0F172A] text-sm font-semibold rounded-full border border-[#E6E0D4] transition-all"
+              >
+                {t('landing.openDemo')}
+              </button>
             </div>
           </div>
 
-          {/* Right side - Refined monochromatic dashboard preview */}
+          {/* Right column: Refined Ivory & Emerald Dashboard Preview */}
           <div className="lg:col-span-6 flex items-center justify-center lg:justify-end">
             <div className="relative w-full max-w-lg">
-              {/* Laptop frame */}
-              <div className="bg-[#121212] rounded-t-2xl border border-[#2f2f2f] border-b-0 shadow-2xl overflow-hidden">
-                {/* Browser chrome */}
-                <div className="flex items-center justify-between px-4 py-2.5 bg-[#0c0c0c] border-b border-[#222]">
+              <div className="bg-[#FFFFFF] rounded-2xl border border-[#E6E0D4] shadow-xl overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 bg-[#F3EFE6] border-b border-[#E6E0D4]">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#3a3a3a]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2a2a2a]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2a2a2a]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]" />
                   </div>
-                  <span className="text-[10px] tracking-widest uppercase text-[#666]">
-                    rupeeroot / family overview
+                  <span className="text-[10px] font-semibold tracking-widest uppercase text-[#64748B]">
+                    RupeeRoot · Family Overview
                   </span>
-                  <span className="text-[10px] text-[#555]">INR ₹</span>
+                  <span className="text-[10px] font-bold text-[#0F766E]">
+                    INR ₹
+                  </span>
                 </div>
 
-                {/* Mini Family Overview preview */}
                 <div className="p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] font-bold tracking-wider text-[#F5F3EF] uppercase">
+                      <p className="text-xs font-bold tracking-wide text-[#0F172A] uppercase">
                         FAMILY OVERVIEW (NOV)
                       </p>
-                      <p className="text-[11px] text-[#777]">
+                      <p className="text-[11px] text-[#64748B]">
                         Household monthly summary
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#242424] border border-[#383838] text-[10px] font-medium text-[#F5F3EF]">
+                    <span className="px-3 py-1 rounded-lg bg-[#0F766E] text-[10px] font-semibold text-[#FAF7F2]">
                       + QUICK ADD
                     </span>
                   </div>
 
-                  {/* Budget bar preview */}
-                  <div className="bg-[#181818] rounded-xl border border-[#282828] p-3.5 space-y-2">
-                    <div className="grid grid-cols-3 gap-2 text-left">
+                  <div className="bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] p-3.5 space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <p className="text-[9px] uppercase tracking-wider text-[#666]">
+                        <p className="text-[9px] uppercase tracking-wider text-[#64748B] font-semibold">
                           Total
                         </p>
-                        <p className="text-xs font-semibold text-[#F5F3EF]">
+                        <p className="text-xs font-bold text-[#0F172A]">
                           ₹45,000
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] uppercase tracking-wider text-[#666]">
+                        <p className="text-[9px] uppercase tracking-wider text-[#64748B] font-semibold">
                           Spent
                         </p>
-                        <p className="text-xs font-semibold text-[#D0CECA]">
+                        <p className="text-xs font-bold text-[#0F172A]">
                           ₹18,500
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] uppercase tracking-wider text-[#666]">
+                        <p className="text-[9px] uppercase tracking-wider text-[#64748B] font-semibold">
                           Remaining
                         </p>
-                        <p className="text-xs font-semibold text-[#A5A5A5]">
+                        <p className="text-xs font-bold text-[#0F766E]">
                           ₹26,500
                         </p>
                       </div>
                     </div>
-                    <div className="w-full h-2 bg-[#0e0e0e] rounded-full overflow-hidden border border-[#262626]">
+                    <div className="w-full h-2 bg-[#E6E0D4] rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: '41%',
-                          background: 'linear-gradient(90deg, #555, #A5A5A5)',
-                        }}
+                        className="h-full rounded-full bg-[#0F766E]"
+                        style={{ width: '41%' }}
                       />
                     </div>
                   </div>
 
-                  {/* 3 mini cards */}
                   <div className="grid grid-cols-3 gap-2.5">
-                    <div className="bg-[#181818] rounded-xl border border-[#282828] p-3 space-y-1.5">
-                      <p className="text-[9px] uppercase tracking-wider text-[#888]">
+                    <div className="bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] p-3 space-y-1.5">
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-[#475569]">
                         Wallets
                       </p>
-                      <div className="flex justify-between text-[10px] text-[#D0CECA]">
+                      <div className="flex justify-between text-[10px] font-semibold text-[#0F172A]">
                         <span>UPI</span>
                         <span>₹12.5k</span>
                       </div>
-                      <div className="flex justify-between text-[10px] text-[#888]">
+                      <div className="flex justify-between text-[10px] text-[#64748B]">
                         <span>Cash</span>
                         <span>₹8.0k</span>
                       </div>
                     </div>
 
-                    <div className="bg-[#181818] rounded-xl border border-[#282828] p-3 space-y-1.5">
-                      <p className="text-[9px] uppercase tracking-wider text-[#888]">
+                    <div className="bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] p-3 space-y-1.5">
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-[#475569]">
                         Categories
                       </p>
-                      <div className="h-1.5 bg-[#2a2a2a] rounded-full overflow-hidden">
-                        <div className="h-full w-4/5 bg-[#BDBBB6]" />
+                      <div className="h-1.5 bg-[#E6E0D4] rounded-full overflow-hidden">
+                        <div className="h-full w-4/5 bg-[#0F766E]" />
                       </div>
-                      <div className="h-1.5 bg-[#2a2a2a] rounded-full overflow-hidden">
-                        <div className="h-full w-3/5 bg-[#858380]" />
+                      <div className="h-1.5 bg-[#E6E0D4] rounded-full overflow-hidden">
+                        <div className="h-full w-3/5 bg-[#0F172A]" />
                       </div>
-                      <div className="h-1.5 bg-[#2a2a2a] rounded-full overflow-hidden">
-                        <div className="h-full w-2/5 bg-[#5A5956]" />
+                      <div className="h-1.5 bg-[#E6E0D4] rounded-full overflow-hidden">
+                        <div className="h-full w-2/5 bg-[#14B8A6]" />
                       </div>
                     </div>
 
-                    <div className="bg-[#181818] rounded-xl border border-[#282828] p-3 space-y-1.5">
-                      <p className="text-[9px] uppercase tracking-wider text-[#888]">
+                    <div className="bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] p-3 space-y-1.5">
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-[#475569]">
                         Family
                       </p>
-                      <div className="flex justify-between text-[10px] text-[#D0CECA]">
+                      <div className="flex justify-between text-[10px] font-semibold text-[#0F172A]">
                         <span>You</span>
                         <span>₹25k</span>
                       </div>
-                      <div className="flex justify-between text-[10px] text-[#888]">
+                      <div className="flex justify-between text-[10px] text-[#64748B]">
                         <span>Partner</span>
                         <span>₹20k</span>
                       </div>
@@ -272,25 +249,20 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
-              {/* Laptop base */}
-              <div className="h-3.5 bg-[#1c1c1c] rounded-b-xl border border-t-0 border-[#2f2f2f] mx-[-12px]" />
 
-              {/* Floating smartphone preview */}
-              <div className="hidden sm:block absolute -left-8 -bottom-3 w-28 bg-[#0f0f0f] rounded-2xl border border-[#333] shadow-2xl p-2.5 rotate-[-4deg]">
-                <div className="w-8 h-1 bg-[#262626] rounded-full mx-auto mb-2" />
-                <p className="text-[8px] uppercase tracking-wider text-[#777]">
+              {/* Floating mobile Quick Add card */}
+              <div className="hidden sm:block absolute -left-8 -bottom-4 w-32 bg-[#FFFFFF] rounded-2xl border border-[#E6E0D4] shadow-lg p-3 -rotate-3">
+                <p className="text-[9px] font-bold uppercase tracking-wider text-[#0F766E]">
                   Quick Add
                 </p>
-                <p className="text-xs font-semibold text-[#F5F3EF] mt-0.5">
+                <p className="text-sm font-extrabold text-[#0F172A] mt-0.5">
                   ₹1,250
                 </p>
-                <div className="mt-2 space-y-1">
-                  <div className="h-4 rounded bg-[#1b1b1b] border border-[#292929] px-1.5 flex items-center text-[8px] text-[#999]">
-                    Groceries · UPI
-                  </div>
-                  <div className="h-4 rounded bg-[#282828] flex items-center justify-center text-[8px] text-[#F5F3EF]">
-                    Save
-                  </div>
+                <p className="text-[10px] text-[#64748B] mt-1">
+                  Groceries · UPI
+                </p>
+                <div className="mt-2 py-1 rounded-lg bg-[#0F766E] text-center text-[9px] font-semibold text-[#FAF7F2]">
+                  Logged
                 </div>
               </div>
             </div>
@@ -298,20 +270,20 @@ export default function LandingPage() {
         </div>
 
         {/* Three Feature Highlights */}
-        <div className="mt-8 pt-8 border-t border-[#1c1c1c] grid grid-cols-1 md:grid-cols-3 gap-4">
-          {FEATURE_HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
+        <div className="mt-8 pt-8 border-t border-[#E6E0D4] grid grid-cols-1 md:grid-cols-3 gap-4">
+          {FEATURE_HIGHLIGHTS.map(({ icon: Icon, titleKey, descKey }) => (
             <div
-              key={title}
-              className="bg-[#111]/90 border border-[#222] hover:border-[#333] rounded-2xl p-5 transition-all duration-300"
+              key={titleKey}
+              className="bg-[#FFFFFF] border border-[#E6E0D4] hover:border-[#0F766E]/35 rounded-2xl p-5 shadow-xs transition-all duration-200"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#1c1c1c] border border-[#2e2e2e] flex items-center justify-center mb-3.5">
-                <Icon size={17} className="text-[#D0CECA]" />
+              <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#0F766E]/15 flex items-center justify-center mb-3.5">
+                <Icon size={18} className="text-[#0F766E]" />
               </div>
-              <h3 className="text-sm font-semibold text-[#F5F3EF] tracking-wide mb-1.5">
-                {title}
+              <h3 className="text-sm font-bold text-[#0F172A] mb-1.5">
+                {t(titleKey)}
               </h3>
-              <p className="text-xs text-[#A5A5A5] leading-relaxed">
-                {description}
+              <p className="text-xs text-[#475569] leading-relaxed">
+                {t(descKey)}
               </p>
             </div>
           ))}

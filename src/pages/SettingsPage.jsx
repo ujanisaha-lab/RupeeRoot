@@ -11,8 +11,12 @@ import {
   RotateCcw,
   Check,
   CloudUpload,
+  Sun,
+  Moon,
+  Globe,
 } from 'lucide-react';
 import { CURRENCY_CONFIG } from '../utils/helpers';
+import { LANGUAGES } from '../i18n/translations';
 
 export default function SettingsPage() {
   const {
@@ -30,6 +34,8 @@ export default function SettingsPage() {
     migrateLocalData,
     resetDemoData,
     importBackupData,
+    language,
+    t,
   } = useApp();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -150,36 +156,29 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-[#1a1a1a]/85 backdrop-blur-sm rounded-3xl border border-[#2c2c2c] shadow-2xl overflow-hidden">
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a] flex items-center justify-between">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E6E0D4] shadow-sm overflow-hidden">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4] flex items-center justify-between gap-2">
           <div>
-            <h1
-              className="text-xl md:text-2xl font-bold text-[#F5F3EF] tracking-wide"
-              style={{
-                fontFamily: "'Impact', 'Arial Black', sans-serif",
-                letterSpacing: '0.05em',
-              }}
-            >
-              SETTINGS
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              {t('settings.title')}
             </h1>
-            <p className="text-xs text-[#A5A5A5] mt-1">
-              Manage your profile, currency preference, and data backups
+            <p className="text-xs text-[#475569] mt-1">
+              {t('settings.subtitle')}
             </p>
           </div>
-          <span className="text-[11px] px-3 py-1 rounded-full bg-[#242424] border border-[#383838] text-[#D0CECA]">
+          <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#0F766E]/20 text-[#0F766E]">
             {isCloudMode ? 'Supabase Cloud' : 'Local Prototype'}
           </span>
         </div>
 
         <div className="p-5 md:p-7 space-y-5">
-          {/* Cloud Migration Banner */}
           {isCloudMode && hasLocalDataToMigrate && (
-            <div className="bg-[#212121]/80 rounded-2xl border border-[#383838] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[#ECFDF5] rounded-2xl border border-[#0F766E]/25 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                   LocalStorage Data Detected
                 </h3>
-                <p className="text-xs text-[#A5A5A5] mt-1">
+                <p className="text-xs text-[#475569] mt-1">
                   Safely copy your existing local transactions, budget, and wallets into your Supabase household without duplicates.
                 </p>
               </div>
@@ -187,7 +186,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleMigrateLocal}
                 disabled={migrating}
-                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-[#F5F3EF] hover:bg-[#E0DDD7] text-[#080808] text-xs font-semibold rounded-xl transition-all disabled:opacity-50"
+                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-xs font-semibold rounded-xl transition-all disabled:opacity-50"
               >
                 <CloudUpload size={15} />
                 {migrating ? 'Migrating...' : 'Migrate Local Data'}
@@ -195,20 +194,19 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Profile Editing */}
           <form
             onSubmit={handleSaveProfile}
-            className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 space-y-4"
+            className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <User size={17} className="text-[#999]" />
-                <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                <User size={17} className="text-[#0F766E]" />
+                <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                   Profile
                 </h3>
               </div>
               {profileSaved && (
-                <span className="inline-flex items-center gap-1 text-xs text-[#E5E3DF]">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
                   <Check size={13} />
                   Saved
                 </span>
@@ -217,43 +215,110 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-[#888] uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[#475569] uppercase tracking-wider mb-1">
                   Display Name
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#121212] border border-[#2e2e2e] rounded-xl text-sm text-[#F5F3EF] focus:outline-none focus:border-[#555]"
+                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#888] uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[#475569] uppercase tracking-wider mb-1">
                   Email Address
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#121212] border border-[#2e2e2e] rounded-xl text-sm text-[#F5F3EF] focus:outline-none focus:border-[#555]"
+                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="px-5 py-2 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] rounded-xl text-xs font-medium text-[#F5F3EF] transition-all"
+              className="px-5 py-2 bg-[#0F766E] hover:bg-[#0D655E] rounded-xl text-xs font-semibold text-[#FAF7F2] transition-all"
             >
               Update Profile
             </button>
           </form>
 
-          {/* Currency Preferences */}
-          <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 space-y-3">
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Coins size={17} className="text-[#999]" />
-              <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
-                Currency Preference
+              {preferences?.theme === 'dark' ? (
+                <Moon size={17} className="text-[#0F766E]" />
+              ) : (
+                <Sun size={17} className="text-[#0F766E]" />
+              )}
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                Appearance
+              </h3>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => updatePreferences({ theme: 'light' })}
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                  (preferences?.theme || 'light') === 'light'
+                    ? 'bg-[#ECFDF5] text-[#0F766E] border-[#0F766E]/40'
+                    : 'bg-[#FFFFFF] text-[#475569] border-[#E6E0D4]'
+                }`}
+              >
+                <Sun size={14} />
+                Warm Ivory (Light)
+              </button>
+              <button
+                type="button"
+                onClick={() => updatePreferences({ theme: 'dark' })}
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                  preferences?.theme === 'dark'
+                    ? 'bg-[#ECFDF5] text-[#0F766E] border-[#0F766E]/40'
+                    : 'bg-[#FFFFFF] text-[#475569] border-[#E6E0D4]'
+                }`}
+              >
+                <Moon size={14} />
+                Obsidian (Dark)
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <Globe size={17} className="text-[#0F766E]" />
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                {t('settings.language')}
+              </h3>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {LANGUAGES.map((lang) => {
+                const active = language === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => updatePreferences({ language: lang.code })}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all text-left ${
+                      active
+                        ? 'bg-[#ECFDF5] text-[#0F766E] border-[#0F766E]/40'
+                        : 'bg-[#FFFFFF] text-[#475569] border-[#E6E0D4] hover:border-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="font-bold">{lang.nativeName}</div>
+                    <div className="text-[10px] opacity-75">{lang.name}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <Coins size={17} className="text-[#0F766E]" />
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                {t('settings.currency')}
               </h3>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -264,10 +329,10 @@ export default function SettingsPage() {
                     key={curr.code}
                     type="button"
                     onClick={() => updatePreferences({ currency: curr.code })}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-medium border transition-all ${
+                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all ${
                       active
-                        ? 'bg-[#2e2e2e] text-[#F5F3EF] border-[#555]'
-                        : 'bg-[#141414] text-[#A5A5A5] border-[#282828] hover:border-[#444]'
+                        ? 'bg-[#ECFDF5] text-[#0F766E] border-[#0F766E]/40'
+                        : 'bg-[#FFFFFF] text-[#475569] border-[#E6E0D4] hover:border-[#CBD5E1]'
                     }`}
                   >
                     {curr.code} ({curr.symbol})
@@ -277,26 +342,25 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Data Export & Backup */}
-          <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 space-y-3">
-            <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
-              Data Export & Backup
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 space-y-3">
+            <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+              Data Export &amp; Backup
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="flex items-center justify-center gap-2 px-4 py-3 bg-[#161616] hover:bg-[#242424] border border-[#2c2c2c] hover:border-[#444] rounded-xl text-xs font-medium text-[#F5F3EF] transition-all"
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] rounded-xl text-xs font-semibold text-[#0F172A] transition-all"
               >
-                <Download size={15} className="text-[#A5A5A5]" />
+                <Download size={15} className="text-[#0F766E]" />
                 Export JSON Backup
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 px-4 py-3 bg-[#161616] hover:bg-[#242424] border border-[#2c2c2c] hover:border-[#444] rounded-xl text-xs font-medium text-[#F5F3EF] transition-all"
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] rounded-xl text-xs font-semibold text-[#0F172A] transition-all"
               >
-                <Upload size={15} className="text-[#A5A5A5]" />
+                <Upload size={15} className="text-[#0F766E]" />
                 Restore Local Backup
               </button>
               <input
@@ -309,37 +373,36 @@ export default function SettingsPage() {
             </div>
 
             {statusMessage && (
-              <p className="text-xs text-[#D0CECA]">{statusMessage}</p>
+              <p className="text-xs font-medium text-[#0F766E]">{statusMessage}</p>
             )}
             {errorMessage && (
-              <p className="text-xs text-[#D4A5A5]">{errorMessage}</p>
+              <p className="text-xs font-medium text-[#DC2626]">{errorMessage}</p>
             )}
           </div>
 
-          {/* Account & Data Management */}
-          <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 space-y-2.5">
-            <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider mb-1">
-              Account & Data Management
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 space-y-2.5">
+            <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider mb-1">
+              Account &amp; Data Management
             </h3>
             {!isCloudMode && (
               <button
                 onClick={handleResetDemo}
-                className="w-full flex items-center gap-3 px-4 py-3 bg-[#161616] hover:bg-[#242424] border border-[#282828] hover:border-[#444] rounded-xl text-sm text-[#D0CECA] transition-all"
+                className="w-full flex items-center gap-3 px-4 py-3 bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] rounded-xl text-sm font-medium text-[#0F172A] transition-all"
               >
-                <RotateCcw size={16} className="text-[#999]" />
+                <RotateCcw size={16} className="text-[#0F766E]" />
                 Reset to Demo Data
               </button>
             )}
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-[#161616] hover:bg-[#242424] border border-[#282828] hover:border-[#444] rounded-xl text-sm text-[#F5F3EF] transition-all"
+              className="w-full flex items-center gap-3 px-4 py-3 bg-[#FFFFFF] hover:bg-[#F3EFE6] border border-[#E6E0D4] rounded-xl text-sm font-medium text-[#0F172A] transition-all"
             >
-              <LogOut size={16} className="text-[#A5A5A5]" />
+              <LogOut size={16} className="text-[#475569]" />
               Log out
             </button>
             <button
               onClick={handleClearData}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-[#161616] hover:bg-[#241c1c] border border-[#282828] hover:border-[#4a3535] rounded-xl text-sm text-[#D4A5A5] transition-all"
+              className="w-full flex items-center gap-3 px-4 py-3 bg-[#FFFFFF] hover:bg-[#FEF2F2] border border-[#E6E0D4] hover:border-[#FECACA] rounded-xl text-sm font-medium text-[#DC2626] transition-all"
             >
               <Trash2 size={16} />
               Clear local browser cache

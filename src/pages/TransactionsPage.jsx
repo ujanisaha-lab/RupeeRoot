@@ -20,6 +20,7 @@ export default function TransactionsPage() {
     allExpenseCategories,
     family,
     formatMoney,
+    t,
   } = useApp();
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -149,87 +150,78 @@ export default function TransactionsPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="bg-[#1a1a1a]/85 backdrop-blur-sm rounded-3xl border border-[#2c2c2c] shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-7 border-b border-[#2a2a2a] gap-3">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E6E0D4] shadow-sm overflow-hidden">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-7 border-b border-[#E6E0D4] gap-3">
           <div>
-            <h1
-              className="text-xl md:text-2xl font-bold text-[#F5F3EF] tracking-wide"
-              style={{
-                fontFamily: "'Impact', 'Arial Black', sans-serif",
-                letterSpacing: '0.05em',
-              }}
-            >
-              TRANSACTIONS
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              {t('transactions.title')}
             </h1>
-            <p className="text-xs text-[#A5A5A5] mt-1">
-              Search, filter, edit, or export your household ledger
+            <p className="text-xs text-[#475569] mt-1">
+              {t('transactions.subtitle')}
             </p>
           </div>
           <div className="flex items-center gap-2.5">
             <button
               onClick={handleExportCsv}
               disabled={filtered.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#161616] hover:bg-[#242424] border border-[#333] text-[#D0CECA] text-xs font-medium rounded-xl transition-all disabled:opacity-40"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FAF7F2] hover:bg-[#F3EFE6] border border-[#E6E0D4] text-[#0F172A] text-xs font-semibold rounded-xl transition-all disabled:opacity-40"
             >
               <Download size={14} />
-              Export CSV
+              {t('transactions.exportCsv')}
             </button>
             <button
               onClick={() => {
                 setEditingTx(null);
                 setQuickAddOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-[#F5F3EF] text-sm font-medium rounded-xl transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-sm font-semibold rounded-xl transition-all shadow-sm"
             >
               <Plus size={15} />
-              Add New
+              {t('transactions.addNew')}
             </button>
           </div>
         </div>
 
-        {/* Summary strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-5 md:px-7 md:pt-5 md:pb-3">
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-3.5">
-            <p className="text-[10px] uppercase tracking-wider text-[#777]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-5 md:px-7 md:pt-5 md:pb-3 bg-[#FAF7F2]/50">
+          <div className="bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               Matching Entries
             </p>
-            <p className="text-lg font-semibold text-[#F5F3EF] mt-0.5">
+            <p className="text-lg font-bold text-[#0F172A] mt-0.5">
               {filtered.length}
             </p>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-3.5">
-            <p className="text-[10px] uppercase tracking-wider text-[#777]">
+          <div className="bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               Filtered Income
             </p>
-            <p className="text-lg font-semibold text-[#E5E3DF] mt-0.5">
+            <p className="text-lg font-bold text-[#0F766E] mt-0.5">
               +{formatMoney(filteredSummary.income)}
             </p>
           </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-xl p-3.5">
-            <p className="text-[10px] uppercase tracking-wider text-[#777]">
+          <div className="bg-[#FFFFFF] border border-[#E6E0D4] rounded-xl p-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
               Filtered Expenses
             </p>
-            <p className="text-lg font-semibold text-[#A5A5A5] mt-0.5">
+            <p className="text-lg font-bold text-[#0F172A] mt-0.5">
               -{formatMoney(filteredSummary.expense)}
             </p>
           </div>
         </div>
 
-        {/* Search, Type, Category, Date, Sort */}
-        <div className="p-5 md:px-7 md:py-4 space-y-3 border-b border-[#262626]">
+        <div className="p-5 md:px-7 md:py-4 space-y-3 border-b border-[#E6E0D4]">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
               <Search
                 size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#666]"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search description, category, method..."
-                className="w-full pl-9 pr-4 py-2 bg-[#121212] border border-[#2c2c2c] rounded-xl text-sm text-[#F5F3EF] placeholder-[#555] focus:outline-none focus:border-[#555]"
+                className="w-full pl-9 pr-4 py-2 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#0F766E]"
               />
             </div>
 
@@ -237,7 +229,7 @@ export default function TransactionsPage() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full px-3.5 py-2 bg-[#121212] border border-[#2c2c2c] rounded-xl text-sm text-[#F5F3EF] focus:outline-none focus:border-[#555]"
+                className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
               >
                 <option value="all">All Categories</option>
                 {allCategories.map((c) => (
@@ -252,7 +244,7 @@ export default function TransactionsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-3.5 py-2 bg-[#121212] border border-[#2c2c2c] rounded-xl text-sm text-[#F5F3EF] focus:outline-none focus:border-[#555]"
+                className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E6E0D4] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
               >
                 <option value="date_desc">Sort: Newest First</option>
                 <option value="date_asc">Sort: Oldest First</option>
@@ -268,10 +260,10 @@ export default function TransactionsPage() {
                 <button
                   key={f}
                   onClick={() => setTypeFilter(f)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wider transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border ${
                     typeFilter === f
-                      ? 'bg-[#2e2e2e] text-[#F5F3EF] border border-[#555]'
-                      : 'bg-[#141414] text-[#A5A5A5] border border-[#282828] hover:border-[#444]'
+                      ? 'bg-[#0F766E] text-[#FAF7F2] border-[#0F766E]'
+                      : 'bg-[#FAF7F2] text-[#475569] border-[#E6E0D4] hover:border-[#CBD5E1]'
                   }`}
                 >
                   {f}
@@ -285,20 +277,20 @@ export default function TransactionsPage() {
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
                 aria-label="From date"
-                className="px-3 py-1.5 bg-[#121212] border border-[#2c2c2c] rounded-lg text-xs text-[#D0CECA] focus:outline-none focus:border-[#555]"
+                className="px-3 py-1.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-lg text-xs text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
               />
-              <span className="text-xs text-[#666]">to</span>
+              <span className="text-xs text-[#64748B]">to</span>
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
                 aria-label="To date"
-                className="px-3 py-1.5 bg-[#121212] border border-[#2c2c2c] rounded-lg text-xs text-[#D0CECA] focus:outline-none focus:border-[#555]"
+                className="px-3 py-1.5 bg-[#FAF7F2] border border-[#E6E0D4] rounded-lg text-xs text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
               />
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#222] hover:bg-[#2e2e2e] text-xs text-[#A5A5A5] hover:text-[#F5F3EF] transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F3EFE6] border border-[#E6E0D4] text-xs font-medium text-[#475569] hover:text-[#0F172A] transition-colors"
                 >
                   <X size={12} />
                   Clear
@@ -308,41 +300,42 @@ export default function TransactionsPage() {
           </div>
         </div>
 
-        {/* Transaction list */}
         <div className="p-5 md:p-7 space-y-2.5">
           {filtered.map((tx) => (
             <div
               key={tx.id}
-              className="flex items-center justify-between py-3.5 px-4 bg-[#171717] rounded-xl border border-[#282828] hover:border-[#3a3a3a] transition-colors group"
+              className="flex items-center justify-between py-3.5 px-4 bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] hover:border-[#0F766E]/35 transition-colors group"
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <div
                   className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                    tx.type === 'income' ? 'bg-[#2b2b2b]' : 'bg-[#1f1f1f]'
+                    tx.type === 'income'
+                      ? 'bg-[#ECFDF5]'
+                      : 'bg-[#FFFFFF] border border-[#E6E0D4]'
                   }`}
                 >
                   {tx.type === 'income' ? (
-                    <ArrowUpCircle size={16} className="text-[#E5E3DF]" />
+                    <ArrowUpCircle size={16} className="text-[#0F766E]" />
                   ) : (
-                    <ArrowDownCircle size={16} className="text-[#888]" />
+                    <ArrowDownCircle size={16} className="text-[#475569]" />
                   )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm text-[#F5F3EF] font-medium truncate">
+                    <p className="text-sm text-[#0F172A] font-semibold truncate">
                       {tx.description || tx.category}
                     </p>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
                         tx.type === 'income'
-                          ? 'bg-[#2a2a2a] text-[#F5F3EF]'
-                          : 'bg-[#1f1f1f] text-[#999]'
+                          ? 'bg-[#ECFDF5] text-[#0F766E]'
+                          : 'bg-[#FFFFFF] border border-[#E6E0D4] text-[#475569]'
                       }`}
                     >
                       {tx.type}
                     </span>
                   </div>
-                  <p className="text-xs text-[#777] truncate mt-0.5">
+                  <p className="text-xs text-[#64748B] truncate mt-0.5">
                     {tx.category} · {tx.method} · {formatDate(tx.date)}
                     {tx.memberId && memberNameById[tx.memberId]
                       ? ` · ${memberNameById[tx.memberId]}`
@@ -354,8 +347,8 @@ export default function TransactionsPage() {
 
               <div className="flex items-center gap-2 shrink-0 ml-3">
                 <span
-                  className={`text-sm font-semibold mr-1 ${
-                    tx.type === 'income' ? 'text-[#F5F3EF]' : 'text-[#A5A5A5]'
+                  className={`text-sm font-bold mr-1 ${
+                    tx.type === 'income' ? 'text-[#0F766E]' : 'text-[#0F172A]'
                   }`}
                 >
                   {tx.type === 'income' ? '+' : '-'}
@@ -366,24 +359,24 @@ export default function TransactionsPage() {
                     setEditingTx(tx);
                     setQuickAddOpen(true);
                   }}
-                  className="p-1.5 rounded-lg opacity-70 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#2a2a2a] transition-all"
+                  className="p-1.5 rounded-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#FFFFFF] text-[#475569] hover:text-[#0F766E] transition-all"
                   title="Edit transaction"
                 >
-                  <Edit3 size={14} className="text-[#A5A5A5]" />
+                  <Edit3 size={14} />
                 </button>
                 <button
                   onClick={() => deleteTransactionById(tx.id)}
-                  className="p-1.5 rounded-lg opacity-70 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#2a2a2a] transition-all"
+                  className="p-1.5 rounded-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-[#FEF2F2] text-[#64748B] hover:text-[#DC2626] transition-all"
                   title="Delete transaction"
                 >
-                  <Trash2 size={14} className="text-[#888] hover:text-[#D4A5A5]" />
+                  <Trash2 size={14} />
                 </button>
               </div>
             </div>
           ))}
 
           {filtered.length === 0 && (
-            <p className="text-sm text-[#666] text-center py-12">
+            <p className="text-sm text-[#64748B] text-center py-12">
               No transactions match your current filters.
             </p>
           )}

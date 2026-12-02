@@ -220,7 +220,7 @@ CREATE POLICY "transactions_insert_member"
   TO authenticated
   WITH CHECK (
     public.is_household_member(household_id)
-    AND (created_by IS NULL OR created_by = auth.uid())
+    AND created_by = auth.uid()
   );
 
 CREATE POLICY "transactions_update_member"

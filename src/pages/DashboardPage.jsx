@@ -8,19 +8,23 @@ import {
   Users,
   Banknote,
   Smartphone,
+  Landmark,
   PieChart,
   BarChart3,
   Lightbulb,
   AlertTriangle,
   ArrowRight,
+  Activity,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { computeFinancialHealth } from '../utils/healthScore';
 import {
   formatDate,
   getCategoryColor,
   getCurrentMonth,
 } from '../utils/helpers';
 import QuickAddModal from '../components/QuickAddModal';
+import WalletModal from '../components/WalletModal';
 
 function CategoryDoughnutChart({ data, total, formatMoney }) {
   const [hovered, setHovered] = useState(null);
@@ -30,21 +34,22 @@ function CategoryDoughnutChart({ data, total, formatMoney }) {
   const strokeWidth = 18;
   const circumference = 2 * Math.PI * radius;
 
-  let cumulativeOffset = 0;
-  const segments = entries.map(([category, amount], idx) => {
+  const segments = entries.reduce((acc, [category, amount], idx) => {
     const fraction = total > 0 ? amount / total : 0;
     const dashLength = fraction * circumference;
-    const offset = cumulativeOffset;
-    cumulativeOffset += dashLength;
-    return {
+    const prevOffset =
+      acc.length > 0 ? acc[acc.length - 1].nextOffset : 0;
+    acc.push({
       category,
       amount,
       percent: Math.round(fraction * 100),
       dashArray: `${Math.max(dashLength - 2, 0)} ${circumference}`,
-      dashOffset: -offset,
+      dashOffset: -prevOffset,
+      nextOffset: prevOffset + dashLength,
       color: getCategoryColor(category, idx),
-    };
-  });
+    });
+    return acc;
+  }, []);
 
   const activeSegment =
     segments.find((s) => s.category === hovered) || null;
@@ -63,7 +68,7 @@ function CategoryDoughnutChart({ data, total, formatMoney }) {
             cy="75"
             r={radius}
             fill="none"
-            stroke="#161616"
+            stroke="#EFEAE0"
             strokeWidth={strokeWidth}
           />
           {segments.map((seg) => (
@@ -84,14 +89,14 @@ function CategoryDoughnutChart({ data, total, formatMoney }) {
           ))}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
-          <span className="text-[10px] uppercase tracking-wider text-[#777]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
             {activeSegment ? activeSegment.category : 'Total Spent'}
           </span>
-          <span className="text-sm font-bold text-[#F5F3EF] mt-0.5">
+          <span className="text-sm font-extrabold text-[#0F172A] mt-0.5">
             {formatMoney(activeSegment ? activeSegment.amount : total)}
           </span>
           {activeSegment && (
-            <span className="text-[10px] text-[#A5A5A5]">
+            <span className="text-[10px] font-semibold text-[#0F766E]">
               {activeSegment.percent}%
             </span>
           )}
@@ -105,7 +110,7 @@ function CategoryDoughnutChart({ data, total, formatMoney }) {
             onMouseEnter={() => setHovered(seg.category)}
             onMouseLeave={() => setHovered(null)}
             className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg transition-colors cursor-default ${
-              hovered === seg.category ? 'bg-[#2a2a2a]' : ''
+              hovered === seg.category ? 'bg-[#FAF7F2]' : ''
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
@@ -113,20 +118,20 @@ function CategoryDoughnutChart({ data, total, formatMoney }) {
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: seg.color }}
               />
-              <span className="text-xs text-[#D0CECA] truncate">
+              <span className="text-xs font-medium text-[#334155] truncate">
                 {seg.category}
               </span>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
-              <span className="text-xs text-[#777]">{seg.percent}%</span>
-              <span className="text-xs font-medium text-[#F5F3EF]">
+              <span className="text-xs text-[#64748B]">{seg.percent}%</span>
+              <span className="text-xs font-bold text-[#0F172A]">
                 {formatMoney(seg.amount)}
               </span>
             </div>
           </div>
         ))}
         {segments.length === 0 && (
-          <p className="text-xs text-[#666] text-center py-4">
+          <p className="text-xs text-[#64748B] text-center py-4">
             Add an expense to view the breakdown.
           </p>
         )}
@@ -145,16 +150,33 @@ export default function DashboardPage() {
     expensesByCategory,
     wallets,
     family,
+    goals,
+    goalContributions,
     formatMoney,
+    t,
   } = useApp();
 
+  const health = useMemo(
+    () =>
+      computeFinancialHealth({
+        totalIncome,
+        totalExpenses,
+        budget,
+        expensesByCategory,
+        goals,
+        goalContributions,
+      }),
+    [totalIncome, totalExpenses, budget, expensesByCategory, goals, goalContributions]
+  );
+
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
 
   const safeBudgetTotal = Math.max(Number(budget.total) || 0, 1);
   const spentPercent = Math.min((totalExpenses / safeBudgetTotal) * 100, 100);
   const isOverBudget = totalExpenses > budget.total;
 
-  // Monthly spending comparison derived from transactions + prior month baseline
+  // Monthly spending comparison derived strictly from recorded transactions
   const monthlyComparison = useMemo(() => {
     const grouped = transactions
       .filter((t) => t.type === 'expense' && t.date)
@@ -165,13 +187,11 @@ export default function DashboardPage() {
       }, {});
 
     const keys = Object.keys(grouped).sort();
-    const currentMonthKey = keys[keys.length - 1] || '2026-11';
-    const currentSpend = grouped[currentMonthKey] ?? totalExpenses;
+    const currentMonthKey = keys[keys.length - 1];
+    const currentSpend = currentMonthKey ? grouped[currentMonthKey] : totalExpenses;
 
-    // Build a 4-month comparison window using actual months if present,
-    // or clean historical comparison points anchored to current budget.
     const series =
-      keys.length >= 3
+      keys.length > 0
         ? keys.slice(-4).map((ym) => {
             const [y, m] = ym.split('-');
             const label = new Date(Number(y), Number(m) - 1, 1)
@@ -180,23 +200,23 @@ export default function DashboardPage() {
             return { label, amount: grouped[ym], isCurrent: ym === currentMonthKey };
           })
         : [
-            { label: 'AUG', amount: Math.round(budget.total * 0.52), isCurrent: false },
-            { label: 'SEP', amount: Math.round(budget.total * 0.64), isCurrent: false },
-            { label: 'OCT', amount: Math.round(budget.total * 0.48), isCurrent: false },
-            { label: budget.month || getCurrentMonth(), amount: currentSpend, isCurrent: true },
+            {
+              label: budget.month || getCurrentMonth(),
+              amount: 0,
+              isCurrent: true,
+            },
           ];
 
     const maxVal = Math.max(...series.map((s) => s.amount), budget.total, 1);
-    const prevAmount = series.length >= 2 ? series[series.length - 2].amount : 0;
+    const prevAmount = series.length >= 2 ? series[series.length - 2].amount : null;
     const deltaPct =
-      prevAmount > 0
+      prevAmount && prevAmount > 0
         ? Math.round(((currentSpend - prevAmount) / prevAmount) * 100)
-        : 0;
+        : null;
 
     return { series, maxVal, deltaPct };
   }, [transactions, totalExpenses, budget.total, budget.month]);
 
-  // Actionable financial insights
   const insights = useMemo(() => {
     const items = [];
     const sortedCats = Object.entries(expensesByCategory).sort(
@@ -232,7 +252,6 @@ export default function DashboardPage() {
           : 'Expenses exceed recorded income',
     });
 
-    // Category limit warnings (>= 80%)
     const limits = budget.categoryLimits || {};
     const warningCats = Object.entries(limits).filter(([cat, lim]) => {
       const spent = expensesByCategory[cat] || 0;
@@ -253,59 +272,52 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      {/* Main translucent grey dashboard container */}
-      <div className="bg-[#1a1a1a]/85 backdrop-blur-sm rounded-3xl border border-[#2c2c2c] shadow-2xl overflow-hidden">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E6E0D4] shadow-sm overflow-hidden">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-7 border-b border-[#2a2a2a]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-7 border-b border-[#E6E0D4]">
           <div>
-            <h1
-              className="text-xl md:text-2xl font-bold text-[#F5F3EF] tracking-wide"
-              style={{
-                fontFamily: "'Impact', 'Arial Black', sans-serif",
-                letterSpacing: '0.05em',
-              }}
-            >
-              FAMILY OVERVIEW ({budget.month || getCurrentMonth()})
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A] tracking-tight">
+              {t('dashboard.title')} ({budget.month || getCurrentMonth()})
             </h1>
-            <p className="text-[#A5A5A5] text-sm mt-1">
-              Track household budgets, wallets, and shared expenses
+            <p className="text-[#475569] text-sm mt-1">
+              {t('dashboard.subtitle')}
             </p>
           </div>
           <button
             onClick={() => setQuickAddOpen(true)}
-            className="mt-3 sm:mt-0 flex items-center gap-2 px-5 py-2.5 bg-[#2a2a2a] hover:bg-[#363636] border border-[#444] text-[#F5F3EF] text-sm font-medium rounded-xl transition-all duration-200 hover:shadow-lg hover:scale-[1.02]"
+            className="mt-3 sm:mt-0 flex items-center gap-2 px-5 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] text-[#FAF7F2] text-sm font-semibold rounded-xl transition-all shadow-sm"
           >
             <Plus size={16} />
-            QUICK ADD
+            {t('dashboard.quickAdd')}
           </button>
         </div>
 
         {/* Prominent Monthly Budget Summary */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a] space-y-5">
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4] space-y-5 bg-[#FAF7F2]/50">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div className="bg-[#141414] rounded-2xl border border-[#2a2a2a] p-4">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
-                Total Monthly Budget
+            <div className="bg-[#FFFFFF] rounded-2xl border border-[#E6E0D4] p-4 shadow-xs">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+                {t('dashboard.totalBudget')}
               </p>
-              <p className="text-2xl font-bold text-[#F5F3EF] mt-1">
+              <p className="text-2xl font-extrabold text-[#0F172A] mt-1">
                 {formatMoney(budget.total)}
               </p>
             </div>
-            <div className="bg-[#141414] rounded-2xl border border-[#2a2a2a] p-4">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
-                Current Spent
+            <div className="bg-[#FFFFFF] rounded-2xl border border-[#E6E0D4] p-4 shadow-xs">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+                {t('dashboard.currentSpent')}
               </p>
-              <p className="text-2xl font-bold text-[#D8D6D2] mt-1">
+              <p className="text-2xl font-extrabold text-[#0F172A] mt-1">
                 {formatMoney(totalExpenses)}
               </p>
             </div>
-            <div className="bg-[#141414] rounded-2xl border border-[#2a2a2a] p-4">
-              <p className="text-[11px] text-[#777] uppercase tracking-wider">
-                {remainingBudget >= 0 ? 'Remaining Budget' : 'Over Budget By'}
+            <div className="bg-[#FFFFFF] rounded-2xl border border-[#E6E0D4] p-4 shadow-xs">
+              <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+                {remainingBudget >= 0 ? t('dashboard.remainingBudget') : t('dashboard.overBudgetBy')}
               </p>
               <p
-                className={`text-2xl font-bold mt-1 ${
-                  remainingBudget >= 0 ? 'text-[#F5F3EF]' : 'text-[#D4A5A5]'
+                className={`text-2xl font-extrabold mt-1 ${
+                  remainingBudget >= 0 ? 'text-[#0F766E]' : 'text-[#DC2626]'
                 }`}
               >
                 {formatMoney(Math.abs(remainingBudget))}
@@ -315,68 +327,83 @@ export default function DashboardPage() {
 
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2.5 gap-1">
-              <p className="text-xs text-[#A5A5A5] uppercase tracking-wider">
+              <p className="text-xs font-semibold text-[#475569] uppercase tracking-wider">
                 CURRENT SPENT{' '}
-                <span className="text-[#F5F3EF] font-semibold">
+                <span className="text-[#0F172A] font-bold">
                   {formatMoney(totalExpenses)}
                 </span>{' '}
                 of{' '}
-                <span className="text-[#F5F3EF] font-semibold">
+                <span className="text-[#0F172A] font-bold">
                   {formatMoney(budget.total)}
                 </span>
               </p>
-              <span className="text-xs text-[#888]">
+              <span
+                className={`text-xs font-semibold ${
+                  isOverBudget ? 'text-[#DC2626]' : 'text-[#0F766E]'
+                }`}
+              >
                 {Math.round((totalExpenses / safeBudgetTotal) * 100)}% used
                 {isOverBudget ? ' · Limit exceeded' : ''}
               </span>
             </div>
 
-            <div className="w-full h-3 bg-[#111] rounded-full overflow-hidden border border-[#2a2a2a]">
+            <div className="w-full h-3 bg-[#E6E0D4] rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-700 ease-out"
                 style={{
                   width: `${spentPercent}%`,
                   background: isOverBudget
-                    ? 'linear-gradient(90deg, #888, #D4A5A5)'
-                    : 'linear-gradient(90deg, #4b4b4b, #A5A5A5)',
+                    ? '#DC2626'
+                    : 'linear-gradient(90deg, #0F766E, #059669)',
                 }}
               />
             </div>
           </div>
         </div>
 
-        {/* Three Core Cards: Wallets, Expense Overview, Family Finances */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a]">
+        {/* Three Core Cards */}
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4]">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
             {/* Card 1 - Wallets and Accounts */}
-            <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 hover:border-[#444] transition-colors flex flex-col justify-between">
+            <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 hover:border-[#0F766E]/35 transition-colors flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <Wallet size={17} className="text-[#999]" />
-                  <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
-                    wallets and accounts
-                  </h3>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Wallet size={17} className="text-[#0F766E]" />
+                    <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      wallets and accounts
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setWalletModalOpen(true)}
+                    className="text-[11px] font-semibold text-[#0F766E] hover:underline transition-colors"
+                  >
+                    Manage
+                  </button>
                 </div>
 
                 <div className="space-y-2.5">
                   {wallets.map((wallet) => (
                     <div
                       key={wallet.id}
-                      className="flex items-center justify-between py-2.5 px-3 bg-[#171717] rounded-xl border border-[#282828]"
+                      className="flex items-center justify-between py-2.5 px-3 bg-[#FFFFFF] rounded-xl border border-[#E6E0D4]"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#262626] flex items-center justify-center">
-                          {wallet.type === 'digital' ? (
-                            <Smartphone size={14} className="text-[#A5A5A5]" />
+                        <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] flex items-center justify-center">
+                          {wallet.type === 'bank' ? (
+                            <Landmark size={14} className="text-[#0F766E]" />
+                          ) : wallet.type === 'digital' ? (
+                            <Smartphone size={14} className="text-[#0F766E]" />
                           ) : (
-                            <Banknote size={14} className="text-[#A5A5A5]" />
+                            <Banknote size={14} className="text-[#0F766E]" />
                           )}
                         </div>
-                        <span className="text-sm text-[#F5F3EF] font-medium">
+                        <span className="text-sm text-[#0F172A] font-semibold">
                           {wallet.name}
                         </span>
                       </div>
-                      <span className="text-sm text-[#A5A5A5]">
+                      <span className="text-sm font-semibold text-[#475569]">
                         {formatMoney(wallet.balance)}
                       </span>
                     </div>
@@ -384,20 +411,20 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#2e2e2e] flex justify-between text-sm">
-                <span className="text-[#A5A5A5]">Total Balance</span>
-                <span className="text-[#F5F3EF] font-semibold">
+              <div className="mt-4 pt-3 border-t border-[#E6E0D4] flex justify-between text-sm">
+                <span className="text-[#475569] font-medium">Total Balance</span>
+                <span className="text-[#0F172A] font-bold">
                   {formatMoney(wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0))}
                 </span>
               </div>
             </div>
 
             {/* Card 2 - Expense Overview */}
-            <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 hover:border-[#444] transition-colors flex flex-col justify-between">
+            <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 hover:border-[#0F766E]/35 transition-colors flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <TrendingDown size={17} className="text-[#999]" />
-                  <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                  <TrendingDown size={17} className="text-[#0F766E]" />
+                  <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                     Expense Overview
                   </h3>
                 </div>
@@ -414,12 +441,12 @@ export default function DashboardPage() {
                       return (
                         <div key={category}>
                           <div className="flex justify-between text-xs mb-1">
-                            <span className="text-[#A5A5A5]">{category}</span>
-                            <span className="text-[#F5F3EF]">
+                            <span className="text-[#475569] font-medium">{category}</span>
+                            <span className="text-[#0F172A] font-semibold">
                               {formatMoney(amount)}
                             </span>
                           </div>
-                          <div className="w-full h-1.5 bg-[#161616] rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-[#E6E0D4] rounded-full overflow-hidden">
                             <div
                               className="h-full rounded-full transition-all duration-500"
                               style={{
@@ -434,33 +461,33 @@ export default function DashboardPage() {
                 </div>
 
                 {Object.keys(expensesByCategory).length === 0 && (
-                  <p className="text-sm text-[#666] text-center py-6">
+                  <p className="text-sm text-[#64748B] text-center py-6">
                     No expenses yet
                   </p>
                 )}
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#2e2e2e] flex justify-between text-sm">
-                <span className="text-[#A5A5A5]">Total expenses</span>
-                <span className="text-[#F5F3EF] font-semibold">
+              <div className="mt-4 pt-3 border-t border-[#E6E0D4] flex justify-between text-sm">
+                <span className="text-[#475569] font-medium">Total expenses</span>
+                <span className="text-[#0F172A] font-bold">
                   {formatMoney(totalExpenses)}
                 </span>
               </div>
             </div>
 
             {/* Card 3 - Family Finances */}
-            <div className="bg-[#212121]/80 rounded-2xl border border-[#323232] p-5 hover:border-[#444] transition-colors flex flex-col justify-between">
+            <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 hover:border-[#0F766E]/35 transition-colors flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <Users size={17} className="text-[#999]" />
-                    <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                    <Users size={17} className="text-[#0F766E]" />
+                    <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                       Family Finances
                     </h3>
                   </div>
                   <Link
                     to="/family"
-                    className="text-[11px] text-[#888] hover:text-[#F5F3EF] transition-colors"
+                    className="text-[11px] font-semibold text-[#0F766E] hover:underline transition-colors"
                   >
                     Manage
                   </Link>
@@ -470,24 +497,24 @@ export default function DashboardPage() {
                   {family.slice(0, 3).map((member) => (
                     <div
                       key={member.id}
-                      className="flex items-center justify-between py-2.5 px-3 bg-[#171717] rounded-xl border border-[#282828]"
+                      className="flex items-center justify-between py-2.5 px-3 bg-[#FFFFFF] rounded-xl border border-[#E6E0D4]"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-[#262626] flex items-center justify-center">
-                          <span className="text-xs text-[#BDBBB6] font-medium">
+                        <div className="w-8 h-8 rounded-full bg-[#ECFDF5] flex items-center justify-center">
+                          <span className="text-xs text-[#0F766E] font-bold">
                             {member.name.charAt(0).toUpperCase()}
                           </span>
                         </div>
                         <div>
-                          <p className="text-sm text-[#F5F3EF] font-medium">
+                          <p className="text-sm text-[#0F172A] font-semibold">
                             {member.name}
                           </p>
-                          <p className="text-[11px] text-[#666]">
+                          <p className="text-[11px] text-[#64748B]">
                             {member.role}
                           </p>
                         </div>
                       </div>
-                      <span className="text-sm text-[#A5A5A5]">
+                      <span className="text-sm font-semibold text-[#475569]">
                         {formatMoney(member.contribution)}
                       </span>
                     </div>
@@ -495,9 +522,9 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#2e2e2e] flex justify-between text-sm">
-                <span className="text-[#A5A5A5]">Total contributions</span>
-                <span className="text-[#F5F3EF] font-semibold">
+              <div className="mt-4 pt-3 border-t border-[#E6E0D4] flex justify-between text-sm">
+                <span className="text-[#475569] font-medium">Total contributions</span>
+                <span className="text-[#0F172A] font-bold">
                   {formatMoney(
                     family.reduce(
                       (sum, m) => sum + Number(m.contribution || 0),
@@ -510,20 +537,19 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Analytics Row: Doughnut Chart + Monthly Spending Comparison */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a] grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Doughnut chart */}
-          <div className="bg-[#212121]/70 rounded-2xl border border-[#323232] p-5">
+        {/* Analytics Row */}
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4] grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <PieChart size={17} className="text-[#999]" />
-                <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                <PieChart size={17} className="text-[#0F766E]" />
+                <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                   Category Breakdown
                 </h3>
               </div>
               <Link
                 to="/budgets"
-                className="text-[11px] text-[#888] hover:text-[#F5F3EF] transition-colors"
+                className="text-[11px] font-semibold text-[#0F766E] hover:underline transition-colors"
               >
                 Edit limits
               </Link>
@@ -535,23 +561,29 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Monthly spending comparisons */}
-          <div className="bg-[#212121]/70 rounded-2xl border border-[#323232] p-5 flex flex-col justify-between">
+          <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6E0D4] p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <BarChart3 size={17} className="text-[#999]" />
-                <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+                <BarChart3 size={17} className="text-[#0F766E]" />
+                <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
                   Monthly Spending Comparison
                 </h3>
               </div>
-              <span className="text-[11px] text-[#A5A5A5]">
-                {monthlyComparison.deltaPct > 0
+              <span className="text-[11px] font-semibold text-[#475569]">
+                {monthlyComparison.deltaPct === null
+                  ? 'Current cycle'
+                  : monthlyComparison.deltaPct > 0
                   ? `+${monthlyComparison.deltaPct}% vs prev`
                   : `${monthlyComparison.deltaPct}% vs prev`}
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-3 items-end h-40 pt-4">
+            <div
+              className="grid gap-3 items-end h-40 pt-4"
+              style={{
+                gridTemplateColumns: `repeat(${monthlyComparison.series.length}, minmax(0, 1fr))`,
+              }}
+            >
               {monthlyComparison.series.map((item) => {
                 const heightPct = Math.max(
                   Math.round((item.amount / monthlyComparison.maxVal) * 100),
@@ -562,23 +594,23 @@ export default function DashboardPage() {
                     key={item.label}
                     className="flex flex-col items-center justify-end h-full gap-2"
                   >
-                    <span className="text-[10px] text-[#A5A5A5]">
+                    <span className="text-[10px] font-semibold text-[#475569]">
                       {formatMoney(item.amount)}
                     </span>
-                    <div className="w-full max-w-[44px] flex-1 flex items-end bg-[#161616] rounded-xl p-1 border border-[#282828]">
+                    <div className="w-full max-w-[48px] flex-1 flex items-end bg-[#FFFFFF] rounded-xl p-1 border border-[#E6E0D4]">
                       <div
                         className="w-full rounded-lg transition-all duration-500"
                         style={{
                           height: `${heightPct}%`,
-                          backgroundColor: item.isCurrent ? '#E5E3DF' : '#5E5D5A',
+                          backgroundColor: item.isCurrent ? '#0F766E' : '#94A3B8',
                         }}
                       />
                     </div>
                     <span
                       className={`text-[11px] tracking-wider ${
                         item.isCurrent
-                          ? 'text-[#F5F3EF] font-semibold'
-                          : 'text-[#777]'
+                          ? 'text-[#0F172A] font-bold'
+                          : 'text-[#64748B]'
                       }`}
                     >
                       {item.label}
@@ -591,35 +623,44 @@ export default function DashboardPage() {
         </div>
 
         {/* Financial Insights */}
-        <div className="p-5 md:p-7 border-b border-[#2a2a2a]">
-          <div className="flex items-center gap-2 mb-4">
-            <Lightbulb size={17} className="text-[#999]" />
-            <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
-              Financial Insights
-            </h3>
+        <div className="p-5 md:p-7 border-b border-[#E6E0D4]">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Lightbulb size={17} className="text-[#0F766E]" />
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                Financial Insights
+              </h3>
+            </div>
+            <Link
+              to="/reports"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#0F766E]/20 text-[11px] font-bold text-[#0F766E] hover:bg-[#D1FAE5] transition-colors"
+            >
+              <Activity size={12} />
+              Health Score: {health.totalScore}/100 ({health.grade})
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {insights.items.map((item) => (
               <div
                 key={item.label}
-                className="bg-[#161616] rounded-xl border border-[#282828] p-4"
+                className="bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] p-4"
               >
-                <p className="text-[11px] uppercase tracking-wider text-[#777]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   {item.label}
                 </p>
-                <p className="text-base font-semibold text-[#F5F3EF] mt-1">
+                <p className="text-base font-bold text-[#0F172A] mt-1">
                   {item.value}
                 </p>
-                <p className="text-xs text-[#888] mt-1">{item.detail}</p>
+                <p className="text-xs text-[#475569] mt-1">{item.detail}</p>
               </div>
             ))}
           </div>
 
           {insights.warningCats.length > 0 && (
-            <div className="mt-3.5 flex flex-wrap items-center gap-2 bg-[#161616] border border-[#3a3535] rounded-xl px-4 py-3">
-              <AlertTriangle size={15} className="text-[#D4A5A5] shrink-0" />
-              <span className="text-xs text-[#D0CECA]">
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-3">
+              <AlertTriangle size={15} className="text-[#D97706] shrink-0" />
+              <span className="text-xs font-medium text-[#92400E]">
                 Approaching category limits:{' '}
                 {insights.warningCats
                   .map(
@@ -635,12 +676,12 @@ export default function DashboardPage() {
         {/* Recent Transactions */}
         <div className="p-5 md:p-7">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-semibold text-[#F5F3EF] uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
               Recent Transactions
             </h3>
             <Link
               to="/transactions"
-              className="inline-flex items-center gap-1 text-xs text-[#A5A5A5] hover:text-[#F5F3EF] transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline transition-colors"
             >
               View all
               <ArrowRight size={13} />
@@ -651,25 +692,25 @@ export default function DashboardPage() {
             {transactions.slice(0, 5).map((tx) => (
               <div
                 key={tx.id}
-                className="flex items-center justify-between py-3 px-4 bg-[#171717] rounded-xl border border-[#282828] hover:border-[#383838] transition-colors"
+                className="flex items-center justify-between py-3 px-4 bg-[#FAF7F2] rounded-xl border border-[#E6E0D4] hover:border-[#0F766E]/30 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      tx.type === 'income' ? 'bg-[#2a2a2a]' : 'bg-[#1f1f1f]'
+                      tx.type === 'income' ? 'bg-[#ECFDF5]' : 'bg-[#FFFFFF] border border-[#E6E0D4]'
                     }`}
                   >
                     {tx.type === 'income' ? (
-                      <CreditCard size={14} className="text-[#E5E3DF]" />
+                      <CreditCard size={14} className="text-[#0F766E]" />
                     ) : (
-                      <TrendingDown size={14} className="text-[#888]" />
+                      <TrendingDown size={14} className="text-[#475569]" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm text-[#F5F3EF] truncate">
+                    <p className="text-sm font-semibold text-[#0F172A] truncate">
                       {tx.description || tx.category}
                     </p>
-                    <p className="text-xs text-[#777] truncate">
+                    <p className="text-xs text-[#64748B] truncate">
                       {tx.category} · {tx.method} · {formatDate(tx.date)}
                       {tx.memberId && memberNameById[tx.memberId]
                         ? ` · ${memberNameById[tx.memberId]}`
@@ -678,8 +719,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <span
-                  className={`text-sm font-semibold shrink-0 ml-3 ${
-                    tx.type === 'income' ? 'text-[#F5F3EF]' : 'text-[#A5A5A5]'
+                  className={`text-sm font-bold shrink-0 ml-3 ${
+                    tx.type === 'income' ? 'text-[#0F766E]' : 'text-[#0F172A]'
                   }`}
                 >
                   {tx.type === 'income' ? '+' : '-'}
@@ -689,7 +730,7 @@ export default function DashboardPage() {
             ))}
 
             {transactions.length === 0 && (
-              <p className="text-sm text-[#666] text-center py-8">
+              <p className="text-sm text-[#64748B] text-center py-8">
                 No transactions yet. Click &quot;+ QUICK ADD&quot; to get started.
               </p>
             )}
@@ -700,6 +741,10 @@ export default function DashboardPage() {
       <QuickAddModal
         isOpen={quickAddOpen}
         onClose={() => setQuickAddOpen(false)}
+      />
+      <WalletModal
+        isOpen={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
       />
     </div>
   );

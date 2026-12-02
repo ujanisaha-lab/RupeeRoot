@@ -24,6 +24,10 @@ import {
   setWallets as saveLocalWallets,
   getPreferences,
   setPreferences as saveLocalPreferences,
+  getGoals,
+  setGoals as saveLocalGoals,
+  getGoalContributions,
+  setGoalContributions as saveLocalGoalContributions,
   seedDemoData,
 } from '../utils/storage';
 import {
@@ -46,18 +50,29 @@ import {
   deleteMemberRow,
   insertWalletRow,
   updateWalletRow,
+  deleteWalletRow,
+  fetchGoalsBundle,
+  insertGoalRow,
+  updateGoalRow,
+  deleteGoalRow,
+  insertGoalContributionRow,
   hasPendingLocalStorageData,
   migrateLocalStorageToSupabase,
 } from '../utils/supabaseService';
 import { EXPENSE_CATEGORIES, formatCurrency } from '../utils/helpers';
+import { translate } from '../i18n/translations';
 
 const AppContext = createContext(null);
 const ACTIVE_HOUSEHOLD_KEY = 'rupeeroot_active_household_id';
 
 export function AppProvider({ children }) {
   const [authUser, setAuthUser] = useState(null);
-  const [user, setUser] = useState(null);
-  const [authenticated, setAuthenticated] = useState(false);
+  const [user, setUser] = useState(() =>
+    !isSupabaseConfigured && checkLocalAuth() ? getUser() : null
+  );
+  const [authenticated, setAuthenticated] = useState(() =>
+    !isSupabaseConfigured ? checkLocalAuth() : false
+  );
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
   const [dataLoading, setDataLoading] = useState(false);
   const [globalError, setGlobalError] = useState('');
@@ -66,12 +81,35 @@ export function AppProvider({ children }) {
   const [activeHousehold, setActiveHousehold] = useState(null);
   const [invitations, setInvitations] = useState([]);
 
-  const [transactions, setTransactions] = useState([]);
+  const [transactions, setTransactions] = useState(() => {
+    if (!isSupabaseConfigured && checkLocalAuth()) {
+      seedDemoData();
+      return getTransactions();
+    }
+    return !isSupabaseConfigured ? getTransactions() : [];
+  });
   const [budget, setBudget] = useState(() => getBudget());
-  const [family, setFamily] = useState([]);
-  const [wallets, setWallets] = useState([]);
+  const [family, setFamily] = useState(() =>
+    !isSupabaseConfigured ? getFamily() : []
+  );
+  const [wallets, setWallets] = useState(() =>
+    !isSupabaseConfigured ? getWallets() : []
+  );
+  const [goals, setGoals] = useState(() =>
+    !isSupabaseConfigured ? getGoals() : []
+  );
+  const [goalContributions, setGoalContributions] = useState(() =>
+    !isSupabaseConfigured ? getGoalContributions() : []
+  );
   const [preferences, setPreferences] = useState(() => getPreferences());
   const [hasLocalDataToMigrate, setHasLocalDataToMigrate] = useState(false);
+
+  // Sync theme class and lang attribute on <html>
+  useEffect(() => {
+    const isDark = preferences?.theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.lang = preferences?.language || 'en';
+  }, [preferences?.theme, preferences?.language]);
 
   const dismissError = useCallback(() => setGlobalError(''), []);
 
@@ -80,6 +118,8 @@ export function AppProvider({ children }) {
     setBudget(getBudget());
     setFamily(getFamily());
     setWallets(getWallets());
+    setGoals(getGoals());
+    setGoalContributions(getGoalContributions());
     setPreferences(getPreferences());
   }, []);
 
@@ -87,11 +127,16 @@ export function AppProvider({ children }) {
     if (!household?.id) return;
     setDataLoading(true);
     try {
-      const bundle = await fetchHouseholdBundle(household.id);
+      const [bundle, goalsBundle] = await Promise.all([
+        fetchHouseholdBundle(household.id),
+        fetchGoalsBundle(household.id),
+      ]);
       setFamily(bundle.members);
       setWallets(bundle.wallets);
       setTransactions(bundle.transactions);
       setBudget(bundle.budget);
+      setGoals(goalsBundle.goals);
+      setGoalContributions(goalsBundle.contributions);
 
       if (household.myRole === 'admin') {
         const invs = await fetchHouseholdInvitations(household.id);
@@ -123,8 +168,16 @@ export function AppProvider({ children }) {
           name: resolvedName,
           email: profile?.email || sessionUser.email || '',
         });
-        if (profile?.preferred_currency) {
-          setPreferences({ currency: profile.preferred_currency });
+        if (profile?.preferred_currency || profile?.preferred_language) {
+          setPreferences((prev) => ({
+            ...prev,
+            ...(profile.preferred_currency
+              ? { currency: profile.preferred_currency }
+              : {}),
+            ...(profile.preferred_language
+              ? { language: profile.preferred_language }
+              : {}),
+          }));
         }
 
         const userHouseholds = await fetchUserHouseholds(sessionUser.id);
@@ -152,17 +205,9 @@ export function AppProvider({ children }) {
     [loadCloudHouseholdData]
   );
 
-  // Initialize Auth (Supabase or LocalStorage fallback)
+  // Initialize Auth (Supabase only; LocalStorage initializes synchronously above)
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
-      const auth = checkLocalAuth();
-      if (auth) {
-        setAuthenticated(true);
-        setUser(getUser());
-        seedDemoData();
-      }
-      refreshLocalState();
-      setAuthLoading(false);
       return;
     }
 
@@ -401,31 +446,84 @@ export function AppProvider({ children }) {
         saveLocalPreferences(next);
         return next;
       });
-      if (isSupabaseConfigured && authUser && updates.currency) {
-        await upsertProfile(authUser.id, {
-          preferred_currency: updates.currency,
-        });
+      if (isSupabaseConfigured && authUser && (updates.currency || updates.language)) {
+        try {
+          await upsertProfile(authUser.id, {
+            ...(updates.currency ? { preferred_currency: updates.currency } : {}),
+            ...(updates.language ? { preferred_language: updates.language } : {}),
+          });
+        } catch {
+          // Gracefully ignore if preferred_language migration hasn't been run yet
+        }
       }
     },
     [authUser]
   );
 
+  const language = preferences?.language || 'en';
+  const t = useCallback((key) => translate(language, key), [language]);
+
+  const toggleTheme = useCallback(() => {
+    setPreferences((prev) => {
+      const nextTheme = prev?.theme === 'dark' ? 'light' : 'dark';
+      const next = { ...prev, theme: nextTheme };
+      saveLocalPreferences(next);
+      return next;
+    });
+  }, []);
+
   const addTransaction = useCallback(
     async (transaction) => {
+      const delta =
+        transaction.type === 'income'
+          ? Number(transaction.amount || 0)
+          : -Number(transaction.amount || 0);
+
+      const targetWallet =
+        wallets.find((w) => w.id === transaction.walletId) ||
+        wallets.find(
+          (w) =>
+            (w.rawType || w.name).toLowerCase() ===
+            String(transaction.method || '').toLowerCase()
+        );
+
       if (!isSupabaseConfigured || !activeHousehold || !authUser) {
-        const newTx = saveLocalTransaction(transaction);
+        const newTx = saveLocalTransaction({
+          ...transaction,
+          walletId: targetWallet?.id || transaction.walletId || null,
+        });
         setTransactions(getTransactions());
+        if (targetWallet) {
+          const nextWallets = wallets.map((w) =>
+            w.id === targetWallet.id
+              ? { ...w, balance: Number(w.balance || 0) + delta }
+              : w
+          );
+          saveLocalWallets(nextWallets);
+          setWallets(nextWallets);
+        }
         return newTx;
       }
       const created = await insertTransactionRow({
         householdId: activeHousehold.id,
         userId: authUser.id,
-        tx: transaction,
+        tx: {
+          ...transaction,
+          walletId: targetWallet?.id || transaction.walletId || null,
+        },
       });
       setTransactions((prev) => [created, ...prev]);
+      if (targetWallet) {
+        const updatedWallet = await updateWalletRow(targetWallet.id, {
+          balance: Number(targetWallet.balance || 0) + delta,
+        });
+        setWallets((prev) =>
+          prev.map((w) => (w.id === targetWallet.id ? updatedWallet : w))
+        );
+      }
       return created;
     },
-    [activeHousehold, authUser]
+    [activeHousehold, authUser, wallets]
   );
 
   const updateTransactionById = useCallback(
@@ -443,15 +541,42 @@ export function AppProvider({ children }) {
 
   const deleteTransactionById = useCallback(
     async (id) => {
+      const existing = transactions.find((t) => t.id === id);
+      const revertDelta = existing
+        ? existing.type === 'income'
+          ? -Number(existing.amount || 0)
+          : Number(existing.amount || 0)
+        : 0;
+      const targetWallet = existing?.walletId
+        ? wallets.find((w) => w.id === existing.walletId)
+        : null;
+
       if (!isSupabaseConfigured || !activeHousehold) {
         removeLocalTransaction(id);
         setTransactions(getTransactions());
+        if (targetWallet && revertDelta !== 0) {
+          const nextWallets = wallets.map((w) =>
+            w.id === targetWallet.id
+              ? { ...w, balance: Number(w.balance || 0) + revertDelta }
+              : w
+          );
+          saveLocalWallets(nextWallets);
+          setWallets(nextWallets);
+        }
         return;
       }
       await deleteTransactionRow(id);
       setTransactions((prev) => prev.filter((t) => t.id !== id));
+      if (targetWallet && revertDelta !== 0) {
+        const updatedWallet = await updateWalletRow(targetWallet.id, {
+          balance: Number(targetWallet.balance || 0) + revertDelta,
+        });
+        setWallets((prev) =>
+          prev.map((w) => (w.id === targetWallet.id ? updatedWallet : w))
+        );
+      }
     },
-    [activeHousehold]
+    [activeHousehold, transactions, wallets]
   );
 
   const updateBudget = useCallback(
@@ -589,6 +714,124 @@ export function AppProvider({ children }) {
     [activeHousehold, wallets]
   );
 
+  const removeWallet = useCallback(
+    async (id) => {
+      if (!isSupabaseConfigured || !activeHousehold) {
+        const next = wallets.filter((w) => w.id !== id);
+        saveLocalWallets(next);
+        setWallets(next);
+        return;
+      }
+      await deleteWalletRow(id);
+      setWallets((prev) => prev.filter((w) => w.id !== id));
+    },
+    [activeHousehold, wallets]
+  );
+
+  const addGoal = useCallback(
+    async (goal) => {
+      if (!isSupabaseConfigured || !activeHousehold || !authUser) {
+        const created = {
+          id: `goal-${Date.now()}`,
+          title: goal.title,
+          targetAmount: Number(goal.targetAmount),
+          currentAmount: Number(goal.currentAmount || 0),
+          cadence: goal.cadence || 'monthly',
+          suggestedContribution: Number(goal.suggestedContribution || 0),
+          targetDate: goal.targetDate || '',
+          isShared: goal.isShared ?? true,
+          challengeType: goal.challengeType || null,
+          status: 'active',
+          createdAt: new Date().toISOString(),
+        };
+        const next = [created, ...goals];
+        saveLocalGoals(next);
+        setGoals(next);
+        return created;
+      }
+      const created = await insertGoalRow({
+        householdId: activeHousehold.id,
+        userId: authUser.id,
+        goal,
+      });
+      setGoals((prev) => [created, ...prev]);
+      return created;
+    },
+    [activeHousehold, authUser, goals]
+  );
+
+  const removeGoal = useCallback(
+    async (id) => {
+      if (!isSupabaseConfigured || !activeHousehold) {
+        const nextGoals = goals.filter((g) => g.id !== id);
+        const nextContribs = goalContributions.filter((c) => c.goalId !== id);
+        saveLocalGoals(nextGoals);
+        saveLocalGoalContributions(nextContribs);
+        setGoals(nextGoals);
+        setGoalContributions(nextContribs);
+        return;
+      }
+      await deleteGoalRow(id);
+      setGoals((prev) => prev.filter((g) => g.id !== id));
+      setGoalContributions((prev) => prev.filter((c) => c.goalId !== id));
+    },
+    [activeHousehold, goals, goalContributions]
+  );
+
+  const contributeToGoal = useCallback(
+    async ({ goalId, amount, memberId, source = 'manual', note = '' }) => {
+      const targetGoal = goals.find((g) => g.id === goalId);
+      if (!targetGoal) return null;
+      const deposit = Number(amount);
+      if (!deposit || deposit <= 0) return null;
+
+      const nextAmount = Number(targetGoal.currentAmount || 0) + deposit;
+      const nextStatus =
+        nextAmount >= Number(targetGoal.targetAmount) ? 'completed' : 'active';
+
+      if (!isSupabaseConfigured || !activeHousehold || !authUser) {
+        const newContrib = {
+          id: `contrib-${Date.now()}`,
+          goalId,
+          memberId: memberId || family[0]?.id || '1',
+          amount: deposit,
+          source,
+          note,
+          contributedAt: new Date().toISOString(),
+        };
+        const nextContribs = [newContrib, ...goalContributions];
+        const nextGoals = goals.map((g) =>
+          g.id === goalId
+            ? { ...g, currentAmount: nextAmount, status: nextStatus }
+            : g
+        );
+        saveLocalGoalContributions(nextContribs);
+        saveLocalGoals(nextGoals);
+        setGoalContributions(nextContribs);
+        setGoals(nextGoals);
+        return newContrib;
+      }
+
+      const createdContrib = await insertGoalContributionRow({
+        householdId: activeHousehold.id,
+        userId: authUser.id,
+        goalId,
+        memberId: memberId || family[0]?.id || null,
+        amount: deposit,
+        source,
+        note,
+      });
+      const updatedGoal = await updateGoalRow(goalId, {
+        currentAmount: nextAmount,
+        status: nextStatus,
+      });
+      setGoalContributions((prev) => [createdContrib, ...prev]);
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? updatedGoal : g)));
+      return createdContrib;
+    },
+    [activeHousehold, authUser, family, goals, goalContributions]
+  );
+
   const updateWallets = useCallback((newWallets) => {
     saveLocalWallets(newWallets);
     setWallets(newWallets);
@@ -682,6 +925,30 @@ export function AppProvider({ children }) {
     [transactions]
   );
 
+  const totalSaved = useMemo(
+    () => goals.reduce((sum, g) => sum + Number(g.currentAmount || 0), 0),
+    [goals]
+  );
+
+  // Round-up micro-savings suggestions from recent expense transactions (nearest ₹100)
+  const roundUpSuggestions = useMemo(() => {
+    return transactions
+      .filter((t) => t.type === 'expense' && Number(t.amount) > 0)
+      .slice(0, 6)
+      .map((t) => {
+        const amt = Number(t.amount);
+        const remainder = amt % 100;
+        const roundUp = remainder === 0 ? 50 : 100 - remainder;
+        return {
+          transactionId: t.id,
+          description: t.description || t.category,
+          amount: amt,
+          roundUpAmount: roundUp,
+          date: t.date,
+        };
+      });
+  }, [transactions]);
+
   const needsHouseholdSetup =
     isSupabaseConfigured &&
     authenticated &&
@@ -714,6 +981,9 @@ export function AppProvider({ children }) {
     updateUserProfile,
     preferences,
     updatePreferences,
+    toggleTheme,
+    language,
+    t,
     formatMoney,
     transactions,
     addTransaction,
@@ -731,6 +1001,14 @@ export function AppProvider({ children }) {
     updateWallets,
     addWallet,
     updateWallet,
+    removeWallet,
+    goals,
+    goalContributions,
+    addGoal,
+    removeGoal,
+    contributeToGoal,
+    totalSaved,
+    roundUpSuggestions,
     hasLocalDataToMigrate,
     migrateLocalData,
     resetDemoData,

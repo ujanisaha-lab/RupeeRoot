@@ -34,30 +34,30 @@ export function getCurrentMonth() {
 }
 
 const CATEGORY_SHADES = [
-  '#E5E3DF',
-  '#BDBBB6',
-  '#969490',
-  '#757470',
-  '#5A5956',
-  '#42413F',
-  '#D0CECA',
-  '#858380',
+  '#0F766E',
+  '#0F172A',
+  '#059669',
+  '#334155',
+  '#14B8A6',
+  '#D97706',
+  '#475569',
+  '#0D9488',
 ];
 
 export function getCategoryColor(category, index = 0) {
   const colors = {
-    Groceries: '#D8D6D2',
-    Transport: '#8F8E8A',
-    Utilities: '#B3B1AD',
-    Entertainment: '#6E6D6A',
-    Shopping: '#565552',
-    Health: '#9E9C98',
-    Education: '#464543',
-    Food: '#C4C2BE',
-    Salary: '#E5E3DF',
-    Freelance: '#BDBBB6',
-    Investment: '#9E9C98',
-    Other: '#7C7B77',
+    Groceries: '#0F766E',
+    Transport: '#0F172A',
+    Utilities: '#0D9488',
+    Entertainment: '#D97706',
+    Shopping: '#334155',
+    Health: '#059669',
+    Education: '#1E293B',
+    Food: '#14B8A6',
+    Salary: '#059669',
+    Freelance: '#0F766E',
+    Investment: '#0F172A',
+    Other: '#64748B',
   };
   return colors[category] || CATEGORY_SHADES[index % CATEGORY_SHADES.length];
 }

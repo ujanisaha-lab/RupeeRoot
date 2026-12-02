@@ -10,6 +10,9 @@ import DashboardPage from './pages/DashboardPage';
 import TransactionsPage from './pages/TransactionsPage';
 import BudgetsPage from './pages/BudgetsPage';
 import FamilyPage from './pages/FamilyPage';
+import GoalsPage from './pages/GoalsPage';
+import ReportsPage from './pages/ReportsPage';
+import AssistantPage from './pages/AssistantPage';
 import SettingsPage from './pages/SettingsPage';
 
 export default function App() {
@@ -25,6 +28,9 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
             <Route path="/budgets" element={<BudgetsPage />} />
+            <Route path="/goals" element={<GoalsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/assistant" element={<AssistantPage />} />
             <Route path="/family" element={<FamilyPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
